@@ -1,0 +1,480 @@
+import { css, type Component, createState } from "dreamland/core";
+import {
+  CatchEscapedLinksPlugin,
+  UrlWatcherPlugin,
+} from "@mercuryworkshop/scramjet-utils";
+import { versionInfo } from "@mercuryworkshop/scramjet";
+import { cachePlugin, controller } from "..";
+import { demoSettingsStore } from "../store";
+import homepage from "./homepage.html?raw";
+import type { Frame } from "@mercuryworkshop/scramjet-controller";
+if (typeof document !== "undefined") {
+  const link = document.createElement("link");
+  link.rel = "stylesheet";
+  link.href = "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap";
+  document.head.appendChild(link);
+}
+export type BrowserTab = {
+  id: string;
+  title: string;
+  favicon: string;
+  url: string;
+  frame: Frame | null;
+  history: string[];
+  historyIndex: number;
+};
+
+type TabNavigation = {
+  entries: string[];
+  index: number;
+};
+
+const tabNavigation = new WeakMap<BrowserTab, TabNavigation>();
+const tabIframes = new WeakMap<BrowserTab, HTMLIFrameElement>();
+
+export function createBrowserTab(title = "New Tab", url = ""): BrowserTab {
+  const tab = createState({
+    id: `tab-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`,
+    title,
+    favicon: "",
+    url,
+    frame: null as Frame | null,
+    history: url ? [url] : [""],
+    historyIndex: 0,
+  }) as BrowserTab;
+  tabNavigation.set(tab, {
+    entries: url ? [url] : [""],
+    index: 0,
+  });
+  return tab;
+}
+
+export const browserState = createBrowserTab();
+
+export function normalizeAddress(input: string) {
+  const value = input.trim();
+  if (!value) return "";
+  if (/^[a-z][a-z\d+.-]*:\/\//i.test(value)) return value;
+  if (
+    /^(?:www\.)?(?:localhost|(?:[^\s./]+\.)+[^\s./]+)(?::\d+)?(?:[/?#][^\s]*)?$/i.test(
+      value,
+    )
+  ) {
+    return `https://${value}`;
+  }
+  return `https://duckduckgo.com/?q=${encodeURIComponent(value)}`;
+}
+
+export function navigateTab(tab: BrowserTab, url: string, record = true) {
+  const navigation = tabNavigation.get(tab) ?? {
+    entries: tab.history.length ? [...tab.history] : [""],
+    index: Math.max(0, tab.historyIndex),
+  };
+  tabNavigation.set(tab, navigation);
+  if (record) {
+    navigation.entries = [
+      ...navigation.entries.slice(0, navigation.index + 1),
+      url,
+    ];
+    navigation.index = navigation.entries.length - 1;
+  }
+  tab.history = [...navigation.entries];
+  tab.historyIndex = navigation.index;
+  tab.url = url;
+  if (url) {
+    tab.frame?.go(url);
+  } else {
+    tab.title = "New Tab";
+    tab.favicon = "";
+    tabIframes.get(tab)?.setAttribute("src", loadHomepage());
+  }
+}
+
+export const Omnibox: Component<{ tab: BrowserTab }> = function (cx) {
+  const navigate = () => {
+    const destination = normalizeAddress(this.tab.url);
+    if (!destination) return;
+    this.tab.url = destination;
+
+    demoSettingsStore.homeUrl = this.tab.url;
+    navigateTab(this.tab, this.tab.url);
+  };
+  const goBack = () => {
+    const navigation = tabNavigation.get(this.tab) ?? {
+      entries: [...this.tab.history],
+      index: this.tab.historyIndex,
+    };
+    if (navigation.index <= 0 && this.tab.url) {
+      navigation.entries = ["", this.tab.url];
+      navigation.index = 1;
+    }
+    if (navigation.index <= 0) return;
+    tabNavigation.set(this.tab, navigation);
+    navigation.index -= 1;
+    navigateTab(this.tab, navigation.entries[navigation.index], false);
+  };
+  const goForward = () => {
+    const navigation = tabNavigation.get(this.tab);
+    if (!navigation || navigation.index >= navigation.entries.length - 1)
+      return;
+    navigation.index += 1;
+    navigateTab(this.tab, navigation.entries[navigation.index], false);
+  };
+  return (
+    <form
+      class="url-form"
+      on:submit={(e: SubmitEvent) => {
+        e.preventDefault();
+        navigate();
+      }}
+    >
+      <div class="omnibox-nav" aria-hidden="true">
+        <button type="button" class="nav-btn" on:click={goBack}>
+          <span class="material-symbols-outlined">arrow_back</span>
+        </button>
+
+        <button type="button" class="nav-btn" on:click={goForward}>
+          <span class="material-symbols-outlined">arrow_forward</span>
+        </button>
+
+        <button
+          type="button"
+          class="nav-btn"
+          on:click={() => this.tab.frame?.reload()}
+        >
+          <span class="material-symbols-outlined">refresh</span>
+        </button>
+      </div>
+
+      <div class="browser-omnibox-shell">
+        <input
+          id="search"
+          class="url-input"
+          type="text"
+          value={use(this.tab.url)}
+          on:input={(event: InputEvent) => {
+            this.tab.url = (event.target as HTMLInputElement).value;
+          }}
+          spellcheck="false"
+          placeholder="Enter URL or search..."
+        />
+      </div>
+    </form>
+  );
+};
+Omnibox.style = css`
+  :scope {
+    display: flex;
+    align-items: center;
+    padding: 0.4em 0.6em;
+    background: rgba(175, 220, 255, 0.06);
+    border-bottom: 1px solid rgba(202, 231, 255, 0.12);
+    min-width: 0;
+    width: 100%;
+}
+  .browser-omnibox-shell {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: 0.35em;
+    min-width: 0;
+    border: 1px solid rgba(210, 239, 255, 0.16);
+    border-radius: 8px;
+    background: rgba(202, 232, 255, 0.08);
+    padding: 0.18em 0.28em;
+    box-shadow:
+      inset 0 1px rgba(255, 255, 255, 0.1),
+      0 4px 18px rgba(0, 0, 0, 0.12);
+    flex: 1;
+  }
+  .omnibox-nav {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    flex-shrink: 0;
+}
+  .nav-btn {
+    border: 0;
+    background: transparent;
+    color: rgba(218, 241, 255, 0.62);
+    width: 2em;
+    height: 2em;
+    padding: 0;
+    border-radius: 10px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .nav-btn:hover {
+    background: rgba(202, 231, 255, 0.16);
+    color: #d0d0d0;
+  }
+  .browser-omnibox-shell .material-symbols-outlined {
+    font-size: 15px !important;
+    line-height: 1 !important;
+    font-variation-settings:
+      "OPSZ" 20,
+      "wght" 300,
+      "FILL" 0,
+      "GRAD" 0;
+  }
+.browser-omnibox-shell {
+	
+    display: flex;
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+    align-items: center;
+    border: 1px solid rgba(210, 239, 255, 0.16);
+    border-radius: 8px;
+    background: rgba(202, 232, 255, 0.08);
+    padding: 0.18em 0.28em;
+    box-shadow:
+        inset 0 1px rgba(255,255,255,0.1),
+        0 4px 18px rgba(0,0,0,0.12);
+}
+  .url-form {
+  
+    display: flex;
+    align-items: center;
+    gap: 1em;
+    width: 100%;
+    min-width: 0;
+}
+  .url-input {
+    font-family: "Plus Jakarta Sans", "Helvetica Neue", Arial, sans-serif !important;
+    box-sizing: border-box;
+    width: 100%;
+    padding: 0.22em 0.18em;
+    font-size: 0.9em;
+    border: 1px solid transparent;
+    border-radius: 3px;
+    background: transparent;
+    color: #ecf8ff;
+    outline: none;
+  }
+  .url-input::placeholder {
+	font-family: "Plus Jakarta Sans", "Helvetica Neue", Arial, sans-serif !important;
+    color: #6f7680;
+  }
+	.url-input:-webkit-autofill,
+.url-input:-webkit-autofill:hover,
+.url-input:-webkit-autofill:focus,
+.url-input:-webkit-autofill:active {
+    -webkit-text-fill-color: #ecf8ff !important;
+    -webkit-background-clip: text !important;
+    background-clip: text !important;
+    transition: background-color 9999s ease-in-out 0s;
+}
+`;
+
+const loadHomepage = () => {
+  let realHomepage = homepage;
+  realHomepage = realHomepage.replaceAll(
+    "{{SCRAMJET_VERSION}}",
+    String(versionInfo.version),
+  );
+  realHomepage = realHomepage.replaceAll(
+    "{{SCRAMJET_BUILD}}",
+    String(versionInfo.build),
+  );
+  realHomepage = realHomepage.replaceAll(
+    "{{SCRAMJET_DATE_PRETTY}}",
+    new Date(versionInfo.date).toLocaleString(undefined, {
+      dateStyle: "short",
+      timeStyle: "short",
+    }),
+  );
+  return `data:text/html;base64,${btoa(realHomepage)}`;
+};
+
+const BrowserWorkspace: Component<
+  {
+    tabs: BrowserTab[];
+    activeTabId: string;
+  },
+  {},
+  {
+    workspaceEl: HTMLDivElement;
+  }
+> = function (cx) {
+  const iframes = new Map<string, HTMLIFrameElement>();
+
+  const updateVisibility = () => {
+    for (const [id, iframe] of iframes) {
+      iframe.style.display = id === this.activeTabId ? "block" : "none";
+    }
+  };
+
+  const addFrame = (tab: BrowserTab) => {
+    const iframe = document.createElement("iframe");
+    iframe.className = "browser-frame";
+    iframe.style.cssText =
+      "background: white; flex: 1; border: none; display: none;";
+    this.workspaceEl.append(iframe);
+    iframes.set(tab.id, iframe);
+    tabIframes.set(tab, iframe);
+    const updateMetadata = () => {
+      const documentTitle = iframe.contentDocument?.title.trim();
+      if (documentTitle) {
+        tab.title = documentTitle;
+      } else {
+        try {
+          tab.title = new URL(tab.url).hostname || "New Tab";
+        } catch {
+          tab.title = "New Tab";
+        }
+      }
+      const favicon =
+        iframe.contentDocument?.querySelector<HTMLLinkElement>(
+          'link[rel~="icon"]',
+        );
+      tab.favicon = favicon?.href ?? "";
+    };
+    iframe.addEventListener("load", updateMetadata);
+    iframe.src = loadHomepage();
+    setTimeout(updateMetadata, 250);
+
+    const urlWatcher = new UrlWatcherPlugin((url) => {
+      tab.url = url;
+      const navigation = tabNavigation.get(tab);
+      if (navigation && navigation.entries[navigation.index] !== url) {
+        navigation.entries = [
+          ...navigation.entries.slice(0, navigation.index + 1),
+          url,
+        ];
+        navigation.index = navigation.entries.length - 1;
+        tab.history = [...navigation.entries];
+        tab.historyIndex = navigation.index;
+      }
+      updateMetadata();
+    });
+    const catchEscapedLinks = new CatchEscapedLinksPlugin(
+      (url) =>
+        new URL(`/?goto=${encodeURIComponent(url.href)}`, location.origin),
+    );
+    tab.frame = controller.createFrame(iframe, {
+      plugins: [cachePlugin, urlWatcher, catchEscapedLinks],
+    });
+  };
+
+  const reconcileFrames = () => {
+    const tabsById = new Map(this.tabs.map((tab) => [tab.id, tab]));
+    for (const tab of this.tabs) {
+      if (!iframes.has(tab.id)) addFrame(tab);
+    }
+    for (const [id, iframe] of iframes) {
+      if (!tabsById.has(id)) {
+        iframe.remove();
+        iframes.delete(id);
+      }
+    }
+    updateVisibility();
+  };
+
+  cx.mount = async () => {
+    await controller.wait();
+    reconcileFrames();
+    use(this.tabs).listen(reconcileFrames);
+    use(this.activeTabId).listen(updateVisibility);
+    const onHomepageMessage = (event: MessageEvent) => {
+      const message = event.data;
+      const entry = [...iframes.entries()].find(
+        ([, iframe]) => iframe.contentWindow === event.source,
+      );
+      if (!entry) return;
+      if (message?.type === "liberty:autocomplete-request") {
+        const query = String(message.query ?? "").trim();
+        const source = event.source;
+        if (!query || !source) return;
+        fetch(`/api/autocomplete?q=${encodeURIComponent(query)}`)
+          .then((response) => (response.ok ? response.json() : []))
+          .then((suggestions) => {
+            source.postMessage(
+              {
+                type: "liberty:autocomplete-response",
+                request: message.request,
+                suggestions: Array.isArray(suggestions) ? suggestions : [],
+              },
+              { targetOrigin: "*" },
+            );
+          })
+          .catch(() => {
+            source.postMessage(
+              {
+                type: "liberty:autocomplete-response",
+                request: message.request,
+                suggestions: [],
+              },
+              { targetOrigin: "*" },
+            );
+          });
+        return;
+      }
+      if (message?.type === "liberty:quick-links-request") {
+        let links: unknown = [];
+        try {
+          links = JSON.parse(
+            localStorage.getItem("liberty-unblocker-quick-links") || "[]",
+          );
+        } catch {}
+        event.source?.postMessage(
+          {
+            type: "liberty:quick-links",
+            links: Array.isArray(links) ? links : [],
+          },
+          { targetOrigin: "*" },
+        );
+        return;
+      }
+      if (message?.type === "liberty:quick-links-save") {
+        try {
+          localStorage.setItem(
+            "liberty-unblocker-quick-links",
+            JSON.stringify(message.links),
+          );
+        } catch {}
+        return;
+      }
+      if (!message || message.type !== "liberty:navigate") return;
+      const tab = this.tabs.find((item) => item.id === entry[0]);
+      const destination = normalizeAddress(String(message.url ?? ""));
+      if (!tab || !destination) return;
+      demoSettingsStore.homeUrl = destination;
+      navigateTab(tab, destination);
+    };
+    window.addEventListener("message", onHomepageMessage);
+
+    const goto = new URL(location.href).searchParams.get("goto");
+    if (goto) {
+      const tab = this.tabs[0];
+      tab.frame?.go(goto);
+      history.replaceState(null, "", location.href.split("?")[0]);
+    }
+  };
+
+  return <div class="browser-workspace" this={use(this.workspaceEl)}></div>;
+};
+
+BrowserWorkspace.style = css`
+  :scope {
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+  }
+
+  .browser-frame {
+    background: white;
+    flex: 1;
+    border: none;
+    display: none;
+  }
+  .browser-frame.active {
+    display: block;
+  }
+`;
+
+export default BrowserWorkspace;

@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Scramjet Demo</title>
+    <script src="https://code.iconify.design/iconify-icon/2.1.0/iconify-icon.min.js"></script>
+    <link rel="stylesheet" href="./style.css" />
+  <body>
+    <main class="sheet">
+      <div class="main-center">
+        <div
+          title="Ultraviolet Logo"
+          class="flex-center logo-wrapper header-center"
+        >
+          <div
+            style="display: flex; flex-direction: column; align-items: center"
+          >
+            <div style="font-size: 1.2em; margin-bottom: 0.2em; color: #fff">
+              Welcome to
+            </div>
+            <h1 class="logo-text">Liberty Unblocker</h1>
+          </div>
+        </div>
+        <div class="flex-center desc center-margin">
+          <p>Its a free country out there on the internet.</p>
+        </div>
+        <form id="sj-form" class="flex-center search-row">
+          <input
+            id="sj-search-engine"
+            value="https://www.google.com/search?q=%s"
+            type="hidden"
+          />
+          <input
+            id="sj-address"
+            type="text"
+            placeholder="Search the web freely"
+            autocomplete="off"
+          />
+          <div id="autocomplete" class="autocomplete" hidden></div>
+          <button id="sj-go" type="submit"><span>Go</span></button>
+        </form>
+        <div id="launcher" class="launcher"></div>
+        <p class="meta">
+          Scramjet {{SCRAMJET_VERSION}} ·
+          <a
+            href="https://github.com/MercuryWorkshop/scramjet/commit/{{SCRAMJET_BUILD}}"
+            target="_blank"
+            >Build {{SCRAMJET_BUILD}}</a
+          >
+        </p>
+      </div>
+    </main>
+    <script>
+      const form = document.getElementById("sj-form"),
+        input = document.getElementById("sj-address"),
+        autocomplete = document.getElementById("autocomplete"),
+        launcher = document.getElementById("launcher");
+      const defaults = [
+        {
+          name: "Google",
+          url: "https://google.com",
+          icon: "logos:google-icon",
+        },
+        {
+          name: "YouTube",
+          url: "https://youtube.com",
+          icon: "logos:youtube-icon",
+        },
+        { name: "GitHub", url: "https://github.com", icon: "mdi:github" },
+        {
+          name: "Wikipedia",
+          url: "https://wikipedia.org",
+          icon: "mdi:wikipedia",
+        },
+        {
+          name: "Instagram",
+          url: "https://instagram.com",
+          icon: "selfhst:instagram",
+        },
+        {
+          name: "ChatGPT",
+          url: "https://chatgpt.com",
+          icon: "simple-icons:openai",
+        },
+        {
+          name: "Reddit",
+          url: "https://reddit.com",
+          icon: "logos:reddit-icon",
+        },
+        { name: "X", url: "https://x.com", icon: "simple-icons:x" },
+        {
+          name: "Discord",
+          url: "https://discord.com",
+          icon: "logos:discord-icon",
+        },
+        {
+          name: "Spotify",
+          url: "https://spotify.com",
+          icon: "logos:spotify-icon",
+        },
+      ];
+      let links = [...defaults],
+        selected = -1,
+        suggestionRequest = 0;
+      const navigate = (url) =>
+        window.parent.postMessage({ type: "liberty:navigate", url }, "*");
+      const showSuggestions = (items) => {
+        autocomplete.replaceChildren();
+        selected = -1;
+        items.forEach((item) => {
+          const el = document.createElement("div");
+          el.className = "suggestion";
+          el.textContent = item;
+          el.onclick = () => {
+            input.value = item;
+            autocomplete.hidden = true;
+            input.focus();
+          };
+          autocomplete.append(el);
+        });
+        autocomplete.hidden = !items.length;
+      };
+      const renderSuggestions = () => {
+        const query = input.value.trim();
+        if (!query) {
+          showSuggestions([]);
+          return;
+        }
+        const request = ++suggestionRequest;
+        window.parent.postMessage(
+          { type: "liberty:autocomplete-request", query, request },
+          "*",
+        );
+      };
+      const renderLinks = () => {
+        launcher.replaceChildren();
+        links.forEach((link) => {
+          const button = document.createElement("button");
+          button.className = "launcher-btn";
+          button.type = "button";
+          button.innerHTML =
+            '<span class="icon"><iconify-icon icon="' +
+            (link.icon || "mdi:web") +
+            '"></iconify-icon></span><span class="label"></span>';
+          button.querySelector(".label").textContent = link.name;
+          button.onclick = () => navigate(link.url);
+          launcher.append(button);
+        });
+        const add = document.createElement("button");
+        add.className = "launcher-btn launcher-add";
+        add.type = "button";
+        add.innerHTML =
+          '<span class="icon" style="font-size:28px;line-height:28px;">+</span><span class="label">Add</span>';
+        add.onclick = () => {
+          document.getElementById("add-modal").hidden = false;
+        };
+        launcher.append(add);
+      };
+      form.onsubmit = (event) => {
+        event.preventDefault();
+        if (input.value.trim()) navigate(input.value);
+      };
+      let suggestionTimer;
+      input.oninput = () => {
+        clearTimeout(suggestionTimer);
+        suggestionTimer = setTimeout(renderSuggestions, 180);
+      };
+      input.onkeydown = (event) => {
+        const items = [...autocomplete.children];
+        if (event.key === "ArrowDown") {
+          event.preventDefault();
+          selected = Math.min(selected + 1, items.length - 1);
+        }
+        if (event.key === "ArrowUp") {
+          event.preventDefault();
+          selected = Math.max(selected - 1, 0);
+        }
+        if (event.key === "Enter" && selected >= 0) {
+          event.preventDefault();
+          input.value = items[selected].textContent;
+          autocomplete.hidden = true;
+        }
+        if (event.key === "Escape") autocomplete.hidden = true;
+        items.forEach((item, i) =>
+          item.classList.toggle("selected", i === selected),
+        );
+      };
+      document.addEventListener("click", (event) => {
+        if (!event.target.closest(".search-row")) autocomplete.hidden = true;
+      });
+      window.addEventListener("message", (event) => {
+        if (event.data?.type === "liberty:autocomplete-response") {
+          if (event.data.request === suggestionRequest)
+            showSuggestions(
+              Array.isArray(event.data.suggestions)
+                ? event.data.suggestions
+                : [],
+            );
+          return;
+        }
+        if (event.data?.type !== "liberty:quick-links") return;
+        if (Array.isArray(event.data.links) && event.data.links.length)
+          links = event.data.links;
+        renderLinks();
+      });
+      renderLinks();
+      window.parent.postMessage({ type: "liberty:quick-links-request" }, "*");
+    </script>
+    <div id="add-modal" class="modal" hidden>
+      <div class="modal-content">
+        <h3>Add Quick Link</h3>
+        <input id="link-name" type="text" placeholder="Name" /><input
+          id="link-url"
+          type="url"
+          placeholder="https://example.com"
+        />
+        <div class="modal-actions">
+          <button id="launcher-cancel" type="button">Cancel</button
+          ><button id="launcher-save" type="button">Add</button>
+        </div>
+      </div>
+    </div>
+    <script>
+      document.getElementById("launcher-cancel").onclick = () => {
+        document.getElementById("add-modal").hidden = true;
+      };
+      document.getElementById("launcher-save").onclick = () => {
+        const name = document.getElementById("link-name").value.trim(),
+          url = document.getElementById("link-url").value.trim();
+        if (!name || !url) return;
+        links = [...links, { name, url, icon: "mdi:web" }];
+        window.parent.postMessage(
+          { type: "liberty:quick-links-save", links },
+          "*",
+        );
+        document.getElementById("link-name").value = "";
+        document.getElementById("link-url").value = "";
+        document.getElementById("add-modal").hidden = true;
+        renderLinks();
+      };
+    </script>
+    <script src="background.js"></script>
+  </body>
+</html>
