@@ -7,6 +7,10 @@ import { versionInfo } from "@mercuryworkshop/scramjet";
 import { cachePlugin, controller } from "..";
 import { demoSettingsStore } from "../store";
 import homepage from "./homepage.html?raw";
+import games from "./games.html?raw";
+import apps from "./apps.html?raw";
+import chat from "./chat.html?raw";
+import settings from "./settings.html?raw";
 import type { Frame } from "@mercuryworkshop/scramjet-controller";
 if (typeof document !== "undefined") {
   const link = document.createElement("link");
@@ -32,6 +36,31 @@ type TabNavigation = {
 const tabNavigation = new WeakMap<BrowserTab, TabNavigation>();
 const tabIframes = new WeakMap<BrowserTab, HTMLIFrameElement>();
 
+export const INTERNAL_PAGE_URLS = {
+  home: "liberty://home",
+  games: "liberty://games",
+  apps: "liberty://apps",
+  chat: "liberty://chat",
+  settings: "liberty://settings",
+} as const;
+
+const internalPageSources: Record<string, string> = {
+  [INTERNAL_PAGE_URLS.home]: homepage,
+  [INTERNAL_PAGE_URLS.games]: games,
+  [INTERNAL_PAGE_URLS.apps]: apps,
+  [INTERNAL_PAGE_URLS.chat]: chat,
+  [INTERNAL_PAGE_URLS.settings]: settings,
+};
+
+const isInternalPage = (url: string) =>
+  url === "" || Object.hasOwn(internalPageSources, url);
+
+const titleCase = (value: string) =>
+  value
+    .trim()
+    .toLowerCase()
+    .replace(/\b\w/g, (character) => character.toUpperCase());
+
 export function createBrowserTab(title = "New Tab", url = ""): BrowserTab {
   const tab = createState({
     id: `tab-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`,
@@ -54,12 +83,27 @@ export const browserState = createBrowserTab();
 export function normalizeAddress(input: string) {
   const value = input.trim();
   if (!value) return "";
-  if (/^[a-z][a-z\d+.-]*:\/\//i.test(value)) return value;
+
+  try {
+    const parsed = new URL(value);
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return "";
+    if (
+      ["localhost", "127.0.0.1", "::1"].includes(parsed.hostname.toLowerCase())
+    ) {
+      return "";
+    }
+    return parsed.href;
+  } catch {}
+
   if (
     /^(?:www\.)?(?:localhost|(?:[^\s./]+\.)+[^\s./]+)(?::\d+)?(?:[/?#][^\s]*)?$/i.test(
       value,
     )
   ) {
+    const hostname = value.replace(/^https?:\/\//i, "").split(/[/?#]/)[0];
+    if (["localhost", "127.0.0.1", "::1"].includes(hostname.toLowerCase())) {
+      return "";
+    }
     return `https://${value}`;
   }
   return `https://duckduckgo.com/?q=${encodeURIComponent(value)}`;
@@ -80,13 +124,11 @@ export function navigateTab(tab: BrowserTab, url: string, record = true) {
   }
   tab.history = [...navigation.entries];
   tab.historyIndex = navigation.index;
-  tab.url = url;
-  if (url) {
-    tab.frame?.go(url);
+    tab.url = url;
+  if (isInternalPage(url)) {
+    tabIframes.get(tab)?.setAttribute("src", loadPage(url));
   } else {
-    tab.title = "New Tab";
-    tab.favicon = "";
-    tabIframes.get(tab)?.setAttribute("src", loadHomepage());
+    tab.frame?.go(url);
   }
 }
 
@@ -269,8 +311,17 @@ Omnibox.style = css`
 }
 `;
 
-const loadHomepage = () => {
-  let realHomepage = homepage;
+const toBase64 = (value: string) => {
+  const bytes = new TextEncoder().encode(value);
+  let binary = "";
+  for (const byte of bytes) {
+    binary += String.fromCharCode(byte);
+  }
+  return btoa(binary);
+};
+
+const loadPage = (url: string) => {
+  let realHomepage = internalPageSources[url] ?? homepage;
   realHomepage = realHomepage.replaceAll(
     "{{SCRAMJET_VERSION}}",
     String(versionInfo.version),
@@ -286,8 +337,9 @@ const loadHomepage = () => {
       timeStyle: "short",
     }),
   );
-  return `data:text/html;base64,${btoa(realHomepage)}`;
+  return `data:text/html;base64,${toBase64(realHomepage)}`;
 };
+
 
 const BrowserWorkspace: Component<
   {
@@ -308,56 +360,205 @@ const BrowserWorkspace: Component<
   };
 
   const addFrame = (tab: BrowserTab) => {
-    const iframe = document.createElement("iframe");
-    iframe.className = "browser-frame";
-    iframe.style.cssText =
-      "background: white; flex: 1; border: none; display: none;";
-    this.workspaceEl.append(iframe);
-    iframes.set(tab.id, iframe);
-    tabIframes.set(tab, iframe);
-    const updateMetadata = () => {
-      const documentTitle = iframe.contentDocument?.title.trim();
-      if (documentTitle) {
-        tab.title = documentTitle;
-      } else {
-        try {
-          tab.title = new URL(tab.url).hostname || "New Tab";
-        } catch {
-          tab.title = "New Tab";
-        }
-      }
-      const favicon =
-        iframe.contentDocument?.querySelector<HTMLLinkElement>(
-          'link[rel~="icon"]',
-        );
-      tab.favicon = favicon?.href ?? "";
-    };
-    iframe.addEventListener("load", updateMetadata);
-    iframe.src = loadHomepage();
-    setTimeout(updateMetadata, 250);
+  const iframe = document.createElement("iframe");
 
-    const urlWatcher = new UrlWatcherPlugin((url) => {
-      tab.url = url;
-      const navigation = tabNavigation.get(tab);
-      if (navigation && navigation.entries[navigation.index] !== url) {
-        navigation.entries = [
-          ...navigation.entries.slice(0, navigation.index + 1),
-          url,
-        ];
-        navigation.index = navigation.entries.length - 1;
-        tab.history = [...navigation.entries];
-        tab.historyIndex = navigation.index;
-      }
-      updateMetadata();
-    });
-    const catchEscapedLinks = new CatchEscapedLinksPlugin(
-      (url) =>
-        new URL(`/?goto=${encodeURIComponent(url.href)}`, location.origin),
-    );
-    tab.frame = controller.createFrame(iframe, {
-      plugins: [cachePlugin, urlWatcher, catchEscapedLinks],
-    });
+  iframe.className = "browser-frame";
+
+  iframe.style.cssText =
+    "background: white; flex: 1; border: none; display: none;";
+
+  this.workspaceEl.append(iframe);
+
+  iframes.set(tab.id, iframe);
+  tabIframes.set(tab, iframe);
+
+  let homepageResizeObserver: ResizeObserver | null = null;
+  let homepageMutationObserver: MutationObserver | null = null;
+  let homepageResizeHandler: (() => void) | null = null;
+
+  const removeHomepageScaling = () => {
+    homepageResizeObserver?.disconnect();
+    homepageResizeObserver = null;
+
+    homepageMutationObserver?.disconnect();
+    homepageMutationObserver = null;
+
+    if (homepageResizeHandler) {
+      window.removeEventListener("resize", homepageResizeHandler);
+      homepageResizeHandler = null;
+    }
   };
+
+  const setupHomepageScaling = () => {
+    removeHomepageScaling();
+
+    // Only scale our homepage.
+    // Normal websites should be left completely alone.
+    if (!isInternalPage(tab.url)) return;
+
+    const doc = iframe.contentDocument;
+    const body = doc?.body;
+    const html = doc?.documentElement;
+
+    if (!doc || !body || !html) return;
+
+    let frame = 0;
+
+    const scaleHomepage = () => {
+      cancelAnimationFrame(frame);
+
+      frame = requestAnimationFrame(() => {
+        // Make sure the page itself doesn't create scrollbars.
+        html.style.overflow = "hidden";
+        body.style.overflow = "hidden";
+
+        // Reset the transform before measuring the natural size.
+        body.style.transform = "none";
+        body.style.transformOrigin = "top center";
+
+        // Natural content dimensions.
+        const contentWidth = Math.max(
+          body.scrollWidth,
+          html.scrollWidth,
+        );
+
+        const contentHeight = Math.max(
+          body.scrollHeight,
+          html.scrollHeight,
+        );
+
+        // Actual iframe / BrowserView dimensions.
+        const availableWidth = iframe.clientWidth;
+        const availableHeight = iframe.clientHeight;
+
+        if (
+          !contentWidth ||
+          !contentHeight ||
+          !availableWidth ||
+          !availableHeight
+        ) {
+          return;
+        }
+
+        // Calculate how much we need to shrink the homepage.
+        const scaleX = availableWidth / contentWidth;
+        const scaleY = availableHeight / contentHeight;
+
+        // Never enlarge the homepage.
+        const scale = Math.min(1, scaleX, scaleY);
+
+        body.style.transformOrigin = "top center";
+        body.style.transform = `scale(${scale})`;
+
+        // Keep the body centered after scaling.
+        body.style.marginLeft = "auto";
+        body.style.marginRight = "auto";
+      });
+    };
+
+    // Initial scale.
+    scaleHomepage();
+
+    // Recalculate when the iframe itself changes size.
+    homepageResizeObserver = new ResizeObserver(() => {
+      scaleHomepage();
+    });
+
+    homepageResizeObserver.observe(iframe);
+
+    // Recalculate if RSS/weather/etc. changes the homepage's content.
+    homepageMutationObserver = new MutationObserver(() => {
+      scaleHomepage();
+    });
+
+    homepageMutationObserver.observe(body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+    });
+
+    // Recalculate on browser/window resizing.
+    homepageResizeHandler = () => {
+      scaleHomepage();
+    };
+
+    window.addEventListener("resize", homepageResizeHandler);
+
+    // Give widgets/images/fonts a moment to finish loading.
+    setTimeout(scaleHomepage, 100);
+    setTimeout(scaleHomepage, 500);
+    setTimeout(scaleHomepage, 1000);
+  };
+
+  const updateMetadata = () => {
+    const documentTitle = iframe.contentDocument?.title.trim();
+
+    if (documentTitle) {
+      tab.title = titleCase(documentTitle);
+    } else {
+      try {
+        tab.title = titleCase(new URL(tab.url).hostname || "New Tab");
+      } catch {
+        tab.title = "New Tab";
+      }
+    }
+
+    const favicon =
+      iframe.contentDocument?.querySelector<HTMLLinkElement>(
+        'link[rel~="icon"]',
+      );
+
+    tab.favicon = favicon?.href ?? "";
+
+    // If we're on the homepage, automatically scale it.
+    if (isInternalPage(tab.url)) {
+      setupHomepageScaling();
+    } else {
+      removeHomepageScaling();
+    }
+  };
+
+  iframe.addEventListener("load", updateMetadata);
+
+  iframe.src = loadPage(tab.url);
+
+  setTimeout(updateMetadata, 250);
+
+  const urlWatcher = new UrlWatcherPlugin((url) => {
+    tab.url = url;
+
+    const navigation = tabNavigation.get(tab);
+
+    if (
+      navigation &&
+      navigation.entries[navigation.index] !== url
+    ) {
+      navigation.entries = [
+        ...navigation.entries.slice(0, navigation.index + 1),
+        url,
+      ];
+
+      navigation.index = navigation.entries.length - 1;
+
+      tab.history = [...navigation.entries];
+      tab.historyIndex = navigation.index;
+    }
+
+    updateMetadata();
+  });
+
+  const catchEscapedLinks = new CatchEscapedLinksPlugin(
+    (url) =>
+      new URL(
+        `/?goto=${encodeURIComponent(url.href)}`,
+        location.origin,
+      ),
+  );
+
+  tab.frame = controller.createFrame(iframe, {
+    plugins: [cachePlugin, urlWatcher, catchEscapedLinks],
+  });
+};
 
   const reconcileFrames = () => {
     const tabsById = new Map(this.tabs.map((tab) => [tab.id, tab]));
@@ -412,6 +613,50 @@ const BrowserWorkspace: Component<
           });
         return;
       }
+      if (message?.type === "liberty:geolocation-request") {
+        const source = event.source;
+        if (!source) return;
+        if (!navigator.geolocation) {
+          source.postMessage(
+            {
+              type: "liberty:geolocation-response",
+              success: false,
+              error: "Geolocation unsupported",
+            },
+            { targetOrigin: "*" },
+          );
+          return;
+        }
+        navigator.geolocation.getCurrentPosition(
+          (position) => {
+            source.postMessage(
+              {
+                type: "liberty:geolocation-response",
+                success: true,
+                latitude: position.coords.latitude,
+                longitude: position.coords.longitude,
+              },
+              { targetOrigin: "*" },
+            );
+          },
+          (error) => {
+            source.postMessage(
+              {
+                type: "liberty:geolocation-response",
+                success: false,
+                error: error.message || "Permission denied",
+              },
+              { targetOrigin: "*" },
+            );
+          },
+          {
+            enableHighAccuracy: true,
+            timeout: 20000,
+            maximumAge: 0,
+          },
+        );
+        return;
+      }
       if (message?.type === "liberty:quick-links-request") {
         let links: unknown = [];
         try {
@@ -435,6 +680,16 @@ const BrowserWorkspace: Component<
             JSON.stringify(message.links),
           );
         } catch {}
+        return;
+      }
+      if (message?.type === "liberty:open-new-tab") {
+        const destination = normalizeAddress(String(message.url ?? ""));
+        if (!destination) return;
+        const tab = createBrowserTab("New Tab", destination);
+        this.tabs = [...this.tabs, tab];
+        this.activeTabId = tab.id;
+        demoSettingsStore.homeUrl = destination;
+        navigateTab(tab, destination);
         return;
       }
       if (!message || message.type !== "liberty:navigate") return;
@@ -461,17 +716,25 @@ BrowserWorkspace.style = css`
   :scope {
     flex: 1;
     width: 100%;
+    height: 100%;
     min-width: 0;
     min-height: 0;
     display: flex;
+    overflow: hidden;
   }
 
   .browser-frame {
     background: white;
     flex: 1;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
     border: none;
     display: none;
+    overflow: hidden;
   }
+
   .browser-frame.active {
     display: block;
   }

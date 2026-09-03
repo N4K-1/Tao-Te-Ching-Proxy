@@ -16,6 +16,7 @@ import {
 	printBanner,
 } from "./devlib.ts";
 import rspackConfig from "./rspack.config.ts";
+import Parser from "rss-parser";
 
 const image = await fs.readFile("./assets/scramjet-mini-noalpha.png");
 
@@ -30,6 +31,85 @@ const version = packagejson.version;
 
 const DEMO_PORT = process.env.DEMO_PORT || 4141;
 const WISP_PORT = process.env.WISP_PORT || 4142;
+
+const RSS_PORT = Number(process.env.RSS_PORT || 4143);
+
+const rssParser = new Parser({
+  timeout: 8000,
+  headers: {
+    "User-Agent": "Liberty-Unblocker/1.0 RSS Reader",
+  },
+});
+
+const RSS_FEEDS = [
+  {
+    name: "Google News",
+    url: "https://news.google.com/rss?hl=en-US&gl=US&ceid=US:en",
+  },
+];
+
+const rssServer = http.createServer(async (req, res) => {
+  // CORS
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Access-Control-Allow-Methods", "GET");
+  res.setHeader("Cache-Control", "public, max-age=300");
+
+  if (req.url !== "/api/news") {
+    res.writeHead(404, {
+      "Content-Type": "application/json",
+    });
+
+    res.end(JSON.stringify({ error: "Not found" }));
+    return;
+  }
+
+  try {
+    const results = await Promise.all(
+      RSS_FEEDS.map(async (feedConfig) => {
+        const feed = await rssParser.parseURL(feedConfig.url);
+
+        return feed.items.slice(0, 5).map((item) => ({
+          title: item.title?.trim() || "Untitled",
+          link: item.link || "",
+          source: feedConfig.name,
+          published: item.isoDate || item.pubDate || null,
+        }));
+      }),
+    );
+
+    const articles = results
+      .flat()
+      .filter((article) => article.link && article.title)
+      .slice(0, 5);
+
+    res.writeHead(200, {
+      "Content-Type": "application/json; charset=utf-8",
+    });
+
+    res.end(
+      JSON.stringify({
+        articles,
+        updated: new Date().toISOString(),
+      }),
+    );
+  } catch (error) {
+    console.error("RSS error:", error);
+
+    res.writeHead(502, {
+      "Content-Type": "application/json; charset=utf-8",
+    });
+
+    res.end(
+      JSON.stringify({
+        error: "Unable to fetch news",
+      }),
+    );
+  }
+});
+
+rssServer.listen(RSS_PORT, () => {
+  console.log(`RSS server running on http://localhost:${RSS_PORT}`);
+});
 
 if (process.env.VITE_WISP_URL) {
 	process.env.VITE_WISP_URL = normalizeWebsocketUrl(process.env.VITE_WISP_URL);

@@ -5,6 +5,7 @@ import {
 	Omnibox,
 	type BrowserTab,
 } from "./pages/BrowserView";
+import { Dock } from "./pages/Dock";
 import './pages/style.css';
 if (typeof document !== "undefined") {
   const link = document.createElement("link");
@@ -94,6 +95,7 @@ const App: Component<
 					tabs={use(this.tabs)}
 					activeTabId={use(this.activeTabId)}
 				/>
+				{use(this.activeTabId).map(() => <Dock tab={activeTab()} />)}
 			</div>
 		</div>
 	);
@@ -302,6 +304,7 @@ App.style = css`
 		min-width: 0;
 		min-height: 0;
 		display: flex;
+		position: relative;
 		background: rgba(5, 13, 24, 0.22);
 	}
 `;
