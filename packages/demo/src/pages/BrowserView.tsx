@@ -1,4 +1,4 @@
-import { css, type Component, createState } from "dreamland/core";
+import { css, getDomImpl, setDomImpl, type Component, createState } from "dreamland/core";
 import {
   CatchEscapedLinksPlugin,
   UrlWatcherPlugin,
@@ -6,16 +6,21 @@ import {
 import { versionInfo } from "@mercuryworkshop/scramjet";
 import { cachePlugin, controller } from "..";
 import { demoSettingsStore } from "../store";
-import homepage from "./homepage.html?raw";
-import games from "./games.html?raw";
 import apps from "./apps.html?raw";
 import chat from "./chat.html?raw";
 import settings from "./settings.html?raw";
-import type { Frame } from "@mercuryworkshop/scramjet-controller";
+import { GamesPage, gamesPageStyles } from "./GamesPage";
+import { HomePage, homePageStyles } from "./HomePage";
+import flamingTextLogo from "../../../../assets/flamingtext_com-183534362.png?inline";
+import {
+  ManagedPlugin,
+  type Frame,
+} from "@mercuryworkshop/scramjet-controller";
 if (typeof document !== "undefined") {
   const link = document.createElement("link");
   link.rel = "stylesheet";
-  link.href = "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap";
+  link.href =
+    "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap";
   document.head.appendChild(link);
 }
 export type BrowserTab = {
@@ -36,36 +41,146 @@ type TabNavigation = {
 const tabNavigation = new WeakMap<BrowserTab, TabNavigation>();
 const tabIframes = new WeakMap<BrowserTab, HTMLIFrameElement>();
 
+class GameAssetCompatibilityPlugin extends ManagedPlugin {
+  constructor() {
+    super("game-html-mime", []);
+  }
+
+  install(frame: Frame) {
+    super.install(frame);
+    this.tap(frame.fetchHandler.hooks.fetch.request, (context, props) => {
+      if (
+        context.parsed.url.hostname !== "cdn.jsdelivr.net" ||
+        !/\.(?:wasm|data)(?:\.part\d+)?$/i.test(context.parsed.url.pathname)
+      ) {
+        return;
+      }
+
+      const headers = props.init.headers ?? [];
+      props.init.headers = [
+        ...headers.filter(
+          (header: readonly [string, string]) =>
+            header[0].toLowerCase() !== "accept-encoding",
+        ),
+        ["accept-encoding", "br, gzip"],
+      ];
+    });
+    this.tap(frame.fetchHandler.hooks.fetch.preresponse, (context, props) => {
+      const { parsed } = context;
+      const isGameDocument =
+        (parsed.destination === "document" ||
+          parsed.destination === "iframe") &&
+        parsed.url.hostname === "cdn.jsdelivr.net" &&
+        parsed.url.pathname.startsWith(
+          "/gh/N4K-1/miniature-octo-waddle@main/html-main/",
+        ) &&
+        /\.html(?:-[^/]+)?$/i.test(parsed.url.pathname);
+
+      if (
+        isGameDocument &&
+        ["text/plain", "application/octet-stream"].includes(
+          props.response.headers
+            .get("content-type")
+            ?.split(";", 1)[0]
+            .trim()
+            .toLowerCase() ?? "",
+        )
+      ) {
+        const contentType = "text/html; charset=utf-8";
+        props.response.headers.set("content-type", contentType);
+        props.response.rawHeaders = [
+          ...props.response.rawHeaders.filter(
+            (header: readonly [string, string]) =>
+              header[0].toLowerCase() !== "content-type",
+          ),
+          ["content-type", contentType],
+        ];
+      }
+    });
+  }
+}
+
 export const INTERNAL_PAGE_URLS = {
-  home: "liberty://home",
+  home: "",
   games: "liberty://games",
   apps: "liberty://apps",
   chat: "liberty://chat",
   settings: "liberty://settings",
 } as const;
 
+const INTERNAL_PAGE_TITLES: Record<string, string> = {
+  [INTERNAL_PAGE_URLS.home]: "Home",
+  [INTERNAL_PAGE_URLS.games]: "Games",
+  [INTERNAL_PAGE_URLS.apps]: "Apps",
+  [INTERNAL_PAGE_URLS.chat]: "Chat",
+  [INTERNAL_PAGE_URLS.settings]: "Settings",
+};
+
 const internalPageSources: Record<string, string> = {
-  [INTERNAL_PAGE_URLS.home]: homepage,
-  [INTERNAL_PAGE_URLS.games]: games,
   [INTERNAL_PAGE_URLS.apps]: apps,
   [INTERNAL_PAGE_URLS.chat]: chat,
   [INTERNAL_PAGE_URLS.settings]: settings,
 };
+const internalPageComponents: Record<string, Component<any>> = {
+  [INTERNAL_PAGE_URLS.home]: HomePage,
+  [INTERNAL_PAGE_URLS.games]: GamesPage,
+};
+const MATERIAL_PATHS: Record<string, string> = {
+  home: "M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z",
+  sports_esports: "M21.58 16.09l-1.09-7.66C20.21 6.46 18.52 5 16.53 5H7.47C5.48 5 3.79 6.46 3.51 8.43l-1.09 7.66C2.2 17.63 3.39 19 4.94 19h.03c.83 0 1.58-.42 2.02-1.08L9 15h6l1.99 2.92c.45.66 1.2 1.08 2.02 1.08h.03c1.55 0 2.74-1.37 2.54-2.91zM11 11H9v2H8v-2H6v-1h2V8h1v2h2v1zm4-1.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm3 3c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z",
+  apps: "M4 8h4V4H4v4zm6 12h4v-4h-4v4zm-6 0h4v-4H4v4zm0-6h4v-4H4v4zm6 0h4v-4h-4v4zm6-10v4h4V4h-4zm-6 4h4V4h-4v4zm6 6h4v-4h-4v4zm0 6h4v-4h-4v4z",
+  chat: "M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 9h12v2H6V9zm8 5H6v-2h8v2zm4-6H6V6h12v2z",
+  settings: "M19.43 12.98c.04-.32.07-.64.07-.98s-.03-.66-.07-.98l2.11-1.65c.19-.15.24-.42.12-.64l-2-3.46c-.12-.22-.39-.3-.61-.22l-2.49 1c-.52-.4-1.08-.73-1.69-.98l-.38-2.65C14.46 2.18 14.25 2 14 2h-4c-.25 0-.46.18-.49.42l-.38 2.65c-.61.25-1.17.59-1.69.98l-2.49-1c-.23-.09-.49 0-.61.22l-2 3.46c-.13.22-.07.49.12.64l2.11 1.65c-.04.32-.07.65-.07.98s.03.66.07.98l-2.11 1.65c-.19.15-.24.42-.12.64l2 3.46c.12.22.39.3.61.22l2.49-1c.52.4 1.08.73 1.69.98l.38 2.65c.03.24.24.42.49.42h4c.25 0 .46-.18.49-.42l.38-2.65c.61-.25 1.17-.59 1.69-.98l2.49 1c.23.09.49 0 .61-.22l2-3.46c.12-.22.07-.49-.12-.64l-2.11-1.65zM12 15.5c-1.93 0-3.5-1.57-3.5-3.5s1.57-3.5 3.5-3.5 3.5 1.57 3.5 3.5-1.57 3.5-3.5 3.5z",
+};
 
+const createMaterialFavicon = (iconName: string, color = "#ecf8ff") => {
+  const path = MATERIAL_PATHS[iconName] ?? "";
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="${color}" d="${path}"/></svg>`;
+  return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+};
+
+const INTERNAL_PAGE_FAVICONS: Record<string, string> = {
+  [INTERNAL_PAGE_URLS.home]: createMaterialFavicon("home"),
+  [INTERNAL_PAGE_URLS.games]: createMaterialFavicon("sports_esports"),
+  [INTERNAL_PAGE_URLS.apps]: createMaterialFavicon("apps"),
+  [INTERNAL_PAGE_URLS.chat]: createMaterialFavicon("chat"),
+  [INTERNAL_PAGE_URLS.settings]: createMaterialFavicon("settings"),
+};
 const isInternalPage = (url: string) =>
-  url === "" || Object.hasOwn(internalPageSources, url);
+  url === "" || Object.hasOwn(internalPageSources, url) || Object.hasOwn(internalPageComponents, url);
+const isLibertyGameUrl = (url: string) =>
+  url.startsWith(
+    "https://cdn.jsdelivr.net/gh/N4K-1/miniature-octo-waddle@main/html-main/",
+  );
 
-const titleCase = (value: string) =>
-  value
-    .trim()
-    .toLowerCase()
-    .replace(/\b\w/g, (character) => character.toUpperCase());
+const loadLibertyGame = async (iframe: HTMLIFrameElement, url: string) => {
+  try {
+    const response = await fetch(url, { cache: "no-store" });
+    if (!response.ok) throw new Error("Game request failed: " + response.status);
+    let source = await response.text();
+    if (!/<base\s/i.test(source)) {
+      const baseUrl = new URL(".", url).href;
+      source = source.replace(
+        /<head(\b[^>]*)>/i,
+        '<head$1><base href="' + baseUrl + '">',
+      );
+    }
+    iframe.srcdoc = source;
+  } catch (error) {
+    console.error("Could not load game document:", error);
+    iframe.src = url;
+  }
+};
 
-export function createBrowserTab(title = "New Tab", url = ""): BrowserTab {
+export function createBrowserTab(
+  title = "New Tab",
+  url = "",
+  favicon = "",
+): BrowserTab {
   const tab = createState({
     id: `tab-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`,
     title,
-    favicon: "",
+    favicon,
     url,
     frame: null as Frame | null,
     history: url ? [url] : [""],
@@ -110,6 +225,13 @@ export function normalizeAddress(input: string) {
 }
 
 export function navigateTab(tab: BrowserTab, url: string, record = true) {
+  if (Object.hasOwn(INTERNAL_PAGE_TITLES, url)) {
+    tab.title = INTERNAL_PAGE_TITLES[url];
+  }
+  if (Object.hasOwn(INTERNAL_PAGE_FAVICONS, url)) {
+    tab.favicon = INTERNAL_PAGE_FAVICONS[url];
+  }
+  
   const navigation = tabNavigation.get(tab) ?? {
     entries: tab.history.length ? [...tab.history] : [""],
     index: Math.max(0, tab.historyIndex),
@@ -124,9 +246,12 @@ export function navigateTab(tab: BrowserTab, url: string, record = true) {
   }
   tab.history = [...navigation.entries];
   tab.historyIndex = navigation.index;
-    tab.url = url;
+  tab.url = url;
   if (isInternalPage(url)) {
     tabIframes.get(tab)?.setAttribute("src", loadPage(url));
+  } else if (isLibertyGameUrl(url)) {
+    const iframe = tabIframes.get(tab);
+    if (iframe) void loadLibertyGame(iframe, url);
   } else {
     tab.frame?.go(url);
   }
@@ -213,7 +338,7 @@ Omnibox.style = css`
     border-bottom: 1px solid rgba(202, 231, 255, 0.12);
     min-width: 0;
     width: 100%;
-}
+  }
   .browser-omnibox-shell {
     display: flex;
     width: 100%;
@@ -234,7 +359,7 @@ Omnibox.style = css`
     align-items: center;
     gap: 0.5em;
     flex-shrink: 0;
-}
+  }
   .nav-btn {
     border: 0;
     background: transparent;
@@ -261,8 +386,7 @@ Omnibox.style = css`
       "FILL" 0,
       "GRAD" 0;
   }
-.browser-omnibox-shell {
-	
+  .browser-omnibox-shell {
     display: flex;
     flex: 1;
     width: 100%;
@@ -273,19 +397,19 @@ Omnibox.style = css`
     background: rgba(202, 232, 255, 0.08);
     padding: 0.18em 0.28em;
     box-shadow:
-        inset 0 1px rgba(255,255,255,0.1),
-        0 4px 18px rgba(0,0,0,0.12);
-}
+      inset 0 1px rgba(255, 255, 255, 0.1),
+      0 4px 18px rgba(0, 0, 0, 0.12);
+  }
   .url-form {
-  
     display: flex;
     align-items: center;
     gap: 1em;
     width: 100%;
     min-width: 0;
-}
+  }
   .url-input {
-    font-family: "Plus Jakarta Sans", "Helvetica Neue", Arial, sans-serif !important;
+    font-family:
+      "Plus Jakarta Sans", "Helvetica Neue", Arial, sans-serif !important;
     box-sizing: border-box;
     width: 100%;
     padding: 0.22em 0.18em;
@@ -296,19 +420,21 @@ Omnibox.style = css`
     color: #ecf8ff;
     outline: none;
   }
+
   .url-input::placeholder {
-	font-family: "Plus Jakarta Sans", "Helvetica Neue", Arial, sans-serif !important;
+    font-family:
+      "Plus Jakarta Sans", "Helvetica Neue", Arial, sans-serif !important;
     color: #6f7680;
   }
-	.url-input:-webkit-autofill,
-.url-input:-webkit-autofill:hover,
-.url-input:-webkit-autofill:focus,
-.url-input:-webkit-autofill:active {
+  .url-input:-webkit-autofill,
+  .url-input:-webkit-autofill:hover,
+  .url-input:-webkit-autofill:focus,
+  .url-input:-webkit-autofill:active {
     -webkit-text-fill-color: #ecf8ff !important;
     -webkit-background-clip: text !important;
     background-clip: text !important;
     transition: background-color 9999s ease-in-out 0s;
-}
+  }
 `;
 
 const toBase64 = (value: string) => {
@@ -321,7 +447,8 @@ const toBase64 = (value: string) => {
 };
 
 const loadPage = (url: string) => {
-  let realHomepage = internalPageSources[url] ?? homepage;
+  if (Object.hasOwn(internalPageComponents, url)) return "about:blank";
+  let realHomepage = internalPageSources[url] ?? internalPageSources[INTERNAL_PAGE_URLS.apps];
   realHomepage = realHomepage.replaceAll(
     "{{SCRAMJET_VERSION}}",
     String(versionInfo.version),
@@ -337,9 +464,56 @@ const loadPage = (url: string) => {
       timeStyle: "short",
     }),
   );
+  realHomepage = realHomepage.replaceAll(
+    "{{FLAMINGTEXT_LOGO}}",
+    flamingTextLogo,
+  );
   return `data:text/html;base64,${toBase64(realHomepage)}`;
 };
 
+const renderInternalPage = (doc: Document, url: string) => {
+  const component = internalPageComponents[url];
+  if (!component) return;
+
+  const isGames = url === INTERNAL_PAGE_URLS.games;
+  const styles = isGames ? gamesPageStyles : homePageStyles;
+  const logo = flamingTextLogo;
+  const headResources = isGames
+    ? '<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">'
+    : "";
+
+  doc.open();
+  doc.write(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${isGames ? "Games | Project" : "Project"}</title>${headResources}<style>${styles}</style></head><body></body></html>`);
+  doc.close();
+  const body = doc.body ?? doc.createElement("body");
+  if (!body.parentNode) doc.documentElement.append(body);
+
+  const previousDom = getDomImpl();
+  const frameWindow = doc.defaultView!;
+  setDomImpl([
+    doc,
+    frameWindow.Node,
+    (text = "") => doc.createTextNode(text),
+    (text = "") => doc.createComment(text),
+    () => `dlcss-${Math.random().toString(36).slice(2)}`,
+    () => false,
+    undefined,
+  ]);
+  try {
+    const page = isGames
+      ? <GamesPage logo={logo} />
+      : <HomePage logo={logo} version={String(versionInfo.version)} build={String(versionInfo.build)} />;
+    body.append(page);
+  } finally {
+    setDomImpl(previousDom);
+  }
+
+  const externalScript = doc.createElement("script");
+  externalScript.src = isGames
+    ? "https://cdn.jsdelivr.net/gh/N4K-1/miniature-octo-waddle@main/gnmath.min.js"
+    : "https://code.iconify.design/iconify-icon/2.1.0/iconify-icon.min.js";
+  doc.head.append(externalScript);
+};
 
 const BrowserWorkspace: Component<
   {
@@ -360,205 +534,225 @@ const BrowserWorkspace: Component<
   };
 
   const addFrame = (tab: BrowserTab) => {
-  const iframe = document.createElement("iframe");
+    const iframe = document.createElement("iframe");
 
-  iframe.className = "browser-frame";
+    iframe.className = "browser-frame";
 
-  iframe.style.cssText =
-    "background: white; flex: 1; border: none; display: none;";
+    iframe.style.cssText =
+      "background: white; flex: 1; border: none; display: none;";
 
-  this.workspaceEl.append(iframe);
+    this.workspaceEl.append(iframe);
 
-  iframes.set(tab.id, iframe);
-  tabIframes.set(tab, iframe);
+    iframes.set(tab.id, iframe);
+    tabIframes.set(tab, iframe);
 
-  let homepageResizeObserver: ResizeObserver | null = null;
-  let homepageMutationObserver: MutationObserver | null = null;
-  let homepageResizeHandler: (() => void) | null = null;
+    let homepageResizeObserver: ResizeObserver | null = null;
+    let homepageMutationObserver: MutationObserver | null = null;
+    let homepageResizeHandler: (() => void) | null = null;
 
-  const removeHomepageScaling = () => {
-    homepageResizeObserver?.disconnect();
-    homepageResizeObserver = null;
+    const removeHomepageScaling = () => {
+      homepageResizeObserver?.disconnect();
+      homepageResizeObserver = null;
 
-    homepageMutationObserver?.disconnect();
-    homepageMutationObserver = null;
+      homepageMutationObserver?.disconnect();
+      homepageMutationObserver = null;
 
-    if (homepageResizeHandler) {
-      window.removeEventListener("resize", homepageResizeHandler);
-      homepageResizeHandler = null;
-    }
-  };
+      if (homepageResizeHandler) {
+        window.removeEventListener("resize", homepageResizeHandler);
+        homepageResizeHandler = null;
+      }
+    };
 
-  const setupHomepageScaling = () => {
-    removeHomepageScaling();
+    const setupHomepageScaling = () => {
+      removeHomepageScaling();
 
-    // Only scale our homepage.
-    // Normal websites should be left completely alone.
-    if (!isInternalPage(tab.url)) return;
+      // Only scale our homepage.
+      // Normal websites should be left completely alone.
+      if (tab.url !== "") return;
 
-    const doc = iframe.contentDocument;
-    const body = doc?.body;
-    const html = doc?.documentElement;
+      const doc = iframe.contentDocument;
+      const body = doc?.body;
+      const html = doc?.documentElement;
 
-    if (!doc || !body || !html) return;
+      if (!doc || !body || !html) return;
 
-    let frame = 0;
+      let frame = 0;
 
-    const scaleHomepage = () => {
-      cancelAnimationFrame(frame);
+      const scaleHomepage = () => {
+        cancelAnimationFrame(frame);
 
-      frame = requestAnimationFrame(() => {
-        // Make sure the page itself doesn't create scrollbars.
-        html.style.overflow = "hidden";
-        body.style.overflow = "hidden";
+        frame = requestAnimationFrame(() => {
+          // Make sure the page itself doesn't create scrollbars.
+          html.style.overflow = "hidden";
+          body.style.overflow = "hidden";
 
-        // Reset the transform before measuring the natural size.
-        body.style.transform = "none";
-        body.style.transformOrigin = "top center";
+          // Reset the transform before measuring the natural size.
+          body.style.transform = "none";
+          body.style.transformOrigin = "top center";
 
-        // Natural content dimensions.
-        const contentWidth = Math.max(
-          body.scrollWidth,
-          html.scrollWidth,
-        );
+          // Natural content dimensions.
+          const contentWidth = Math.max(body.scrollWidth, html.scrollWidth);
 
-        const contentHeight = Math.max(
-          body.scrollHeight,
-          html.scrollHeight,
-        );
+          const contentHeight = Math.max(body.scrollHeight, html.scrollHeight);
 
-        // Actual iframe / BrowserView dimensions.
-        const availableWidth = iframe.clientWidth;
-        const availableHeight = iframe.clientHeight;
+          // Actual iframe / BrowserView dimensions.
+          const availableWidth = iframe.clientWidth;
+          const availableHeight = iframe.clientHeight;
 
-        if (
-          !contentWidth ||
-          !contentHeight ||
-          !availableWidth ||
-          !availableHeight
-        ) {
-          return;
-        }
+          if (
+            !contentWidth ||
+            !contentHeight ||
+            !availableWidth ||
+            !availableHeight
+          ) {
+            return;
+          }
 
-        // Calculate how much we need to shrink the homepage.
-        const scaleX = availableWidth / contentWidth;
-        const scaleY = availableHeight / contentHeight;
+          // Calculate how much we need to shrink the homepage.
+          const scaleX = availableWidth / contentWidth;
+          const scaleY = availableHeight / contentHeight;
 
-        // Never enlarge the homepage.
-        const scale = Math.min(1, scaleX, scaleY);
+          // Never enlarge the homepage.
+          const scale = Math.min(1, scaleX, scaleY);
 
-        body.style.transformOrigin = "top center";
-        body.style.transform = `scale(${scale})`;
+          body.style.transformOrigin = "top center";
+          body.style.transform = `scale(${scale})`;
 
-        // Keep the body centered after scaling.
-        body.style.marginLeft = "auto";
-        body.style.marginRight = "auto";
+          // Keep the body centered after scaling.
+          body.style.marginLeft = "auto";
+          body.style.marginRight = "auto";
+        });
+      };
+
+      // Initial scale.
+      scaleHomepage();
+
+      // Recalculate when the iframe itself changes size.
+      homepageResizeObserver = new ResizeObserver(() => {
+        scaleHomepage();
       });
+
+      homepageResizeObserver.observe(iframe);
+
+      // Recalculate if RSS/weather/etc. changes the homepage's content.
+      homepageMutationObserver = new MutationObserver(() => {
+        scaleHomepage();
+      });
+
+      homepageMutationObserver.observe(body, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+      });
+
+      // Recalculate on browser/window resizing.
+      homepageResizeHandler = () => {
+        scaleHomepage();
+      };
+
+      window.addEventListener("resize", homepageResizeHandler);
+
+      // Give widgets/images/fonts a moment to finish loading.
+      setTimeout(scaleHomepage, 100);
+      setTimeout(scaleHomepage, 500);
+      setTimeout(scaleHomepage, 1000);
     };
 
-    // Initial scale.
-    scaleHomepage();
+    const updateMetadata = () => {
+  // 1. Instantly handle static internal pages
+  if (Object.hasOwn(INTERNAL_PAGE_TITLES, tab.url)) {
+    tab.title = INTERNAL_PAGE_TITLES[tab.url];
+    tab.favicon = INTERNAL_PAGE_FAVICONS[tab.url] ?? "";
+    if (tab.url === "") setupHomepageScaling();
+    return;
+  }
 
-    // Recalculate when the iframe itself changes size.
-    homepageResizeObserver = new ResizeObserver(() => {
-      scaleHomepage();
-    });
-
-    homepageResizeObserver.observe(iframe);
-
-    // Recalculate if RSS/weather/etc. changes the homepage's content.
-    homepageMutationObserver = new MutationObserver(() => {
-      scaleHomepage();
-    });
-
-    homepageMutationObserver.observe(body, {
-      childList: true,
-      subtree: true,
-      attributes: true,
-    });
-
-    // Recalculate on browser/window resizing.
-    homepageResizeHandler = () => {
-      scaleHomepage();
-    };
-
-    window.addEventListener("resize", homepageResizeHandler);
-
-    // Give widgets/images/fonts a moment to finish loading.
-    setTimeout(scaleHomepage, 100);
-    setTimeout(scaleHomepage, 500);
-    setTimeout(scaleHomepage, 1000);
-  };
-
-  const updateMetadata = () => {
+  // 2. Extract Document Title for external websites
+  try {
     const documentTitle = iframe.contentDocument?.title.trim();
+    tab.title = documentTitle || new URL(tab.url).hostname || "New Tab";
+  } catch {
+    try {
+      tab.title = new URL(tab.url).hostname || "New Tab";
+    } catch {
+      tab.title = "New Tab";
+    }
+  }
 
-    if (documentTitle) {
-      tab.title = titleCase(documentTitle);
-    } else {
+  // 3. Extract Favicon for external websites with fallback
+  try {
+    const faviconEl = iframe.contentDocument?.querySelector<HTMLLinkElement>(
+      'link[rel~="icon"]',
+    );
+    if (faviconEl?.href) {
+      tab.favicon = faviconEl.href;
+    } else if (tab.url.startsWith("http")) {
+      const origin = new URL(tab.url).origin;
+      tab.favicon = `https://www.google.com/s2/favicons?domain=${origin}&sz=32`;
+    }
+  } catch {
+    if (tab.url.startsWith("http")) {
       try {
-        tab.title = titleCase(new URL(tab.url).hostname || "New Tab");
+        const origin = new URL(tab.url).origin;
+        tab.favicon = `https://www.google.com/s2/favicons?domain=${origin}&sz=32`;
       } catch {
-        tab.title = "New Tab";
+        tab.favicon = "";
       }
     }
+  }
 
-    const favicon =
-      iframe.contentDocument?.querySelector<HTMLLinkElement>(
-        'link[rel~="icon"]',
-      );
+  // 4. Handle homepage scaling teardown
+  removeHomepageScaling();
+};
 
-    tab.favicon = favicon?.href ?? "";
+    iframe.addEventListener("load", () => {
+      if (Object.hasOwn(internalPageComponents, tab.url) && iframe.contentDocument) {
+        renderInternalPage(iframe.contentDocument, tab.url);
+      }
+      updateMetadata();
+    });
 
-    // If we're on the homepage, automatically scale it.
-    if (isInternalPage(tab.url)) {
-      setupHomepageScaling();
-    } else {
-      removeHomepageScaling();
+    iframe.src = isInternalPage(tab.url) ? loadPage(tab.url) : "about:blank";
+
+    setTimeout(updateMetadata, 250);
+
+    const urlWatcher = new UrlWatcherPlugin((url) => {
+      tab.url = url;
+
+      const navigation = tabNavigation.get(tab);
+
+      if (navigation && navigation.entries[navigation.index] !== url) {
+        navigation.entries = [
+          ...navigation.entries.slice(0, navigation.index + 1),
+          url,
+        ];
+
+        navigation.index = navigation.entries.length - 1;
+
+        tab.history = [...navigation.entries];
+        tab.historyIndex = navigation.index;
+      }
+
+      updateMetadata();
+    });
+
+    const catchEscapedLinks = new CatchEscapedLinksPlugin(
+      (url) =>
+        new URL(`/?goto=${encodeURIComponent(url.href)}`, location.origin),
+    );
+
+    tab.frame = controller.createFrame(iframe, {
+      plugins: [new GameAssetCompatibilityPlugin(), cachePlugin, urlWatcher, catchEscapedLinks],
+    });
+
+    if (tab.url && !isInternalPage(tab.url)) {
+      if (isLibertyGameUrl(tab.url)) {
+        void loadLibertyGame(iframe, tab.url);
+      } else {
+        tab.frame.go(tab.url);
+      }
     }
   };
-
-  iframe.addEventListener("load", updateMetadata);
-
-  iframe.src = loadPage(tab.url);
-
-  setTimeout(updateMetadata, 250);
-
-  const urlWatcher = new UrlWatcherPlugin((url) => {
-    tab.url = url;
-
-    const navigation = tabNavigation.get(tab);
-
-    if (
-      navigation &&
-      navigation.entries[navigation.index] !== url
-    ) {
-      navigation.entries = [
-        ...navigation.entries.slice(0, navigation.index + 1),
-        url,
-      ];
-
-      navigation.index = navigation.entries.length - 1;
-
-      tab.history = [...navigation.entries];
-      tab.historyIndex = navigation.index;
-    }
-
-    updateMetadata();
-  });
-
-  const catchEscapedLinks = new CatchEscapedLinksPlugin(
-    (url) =>
-      new URL(
-        `/?goto=${encodeURIComponent(url.href)}`,
-        location.origin,
-      ),
-  );
-
-  tab.frame = controller.createFrame(iframe, {
-    plugins: [cachePlugin, urlWatcher, catchEscapedLinks],
-  });
-};
 
   const reconcileFrames = () => {
     const tabsById = new Map(this.tabs.map((tab) => [tab.id, tab]));
@@ -584,6 +778,19 @@ const BrowserWorkspace: Component<
       const entry = [...iframes.entries()].find(
         ([, iframe]) => iframe.contentWindow === event.source,
       );
+      if (message?.type === "liberty:open-new-tab") {
+        const requestedUrl = String(message.url ?? "");
+        const destination = normalizeAddress(requestedUrl);
+        if (!destination) return;
+        const title = String(message.title ?? "New Tab");
+        const favicon = String(message.favicon ?? "");
+        const tab = createBrowserTab(title, destination, favicon);
+        this.tabs = [...this.tabs, tab];
+        this.activeTabId = tab.id;
+        demoSettingsStore.homeUrl = destination;
+        navigateTab(tab, destination);
+        return;
+      }
       if (!entry) return;
       if (message?.type === "liberty:autocomplete-request") {
         const query = String(message.query ?? "").trim();
@@ -680,16 +887,6 @@ const BrowserWorkspace: Component<
             JSON.stringify(message.links),
           );
         } catch {}
-        return;
-      }
-      if (message?.type === "liberty:open-new-tab") {
-        const destination = normalizeAddress(String(message.url ?? ""));
-        if (!destination) return;
-        const tab = createBrowserTab("New Tab", destination);
-        this.tabs = [...this.tabs, tab];
-        this.activeTabId = tab.id;
-        demoSettingsStore.homeUrl = destination;
-        navigateTab(tab, destination);
         return;
       }
       if (!message || message.type !== "liberty:navigate") return;

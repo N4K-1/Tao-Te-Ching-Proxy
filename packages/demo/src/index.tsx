@@ -129,5 +129,14 @@ async function mount() {
 	}
 }
 
-init().then(() => mount());
+const escapedDestination = new URL(location.href).searchParams.get("goto");
+
+if (window.parent !== window && escapedDestination) {
+	window.parent.postMessage(
+		{ type: "liberty:navigate", url: escapedDestination },
+		"*",
+	);
+} else {
+	init().then(() => mount());
+}
 export { controller, cachePlugin };

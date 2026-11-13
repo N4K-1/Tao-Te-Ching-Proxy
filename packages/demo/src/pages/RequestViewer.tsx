@@ -1,7 +1,7 @@
 import {
 	css,
 	type Component,
-	type Delegate,
+	//type Delegate,
 	createState,
 } from "dreamland/core";
 import {
@@ -1000,7 +1000,7 @@ const RequestViewer: Component<
 	};
 	const activeSignal = use(this.active ?? false, browserState.frame).map(
 		([active, frame]) => {
-			if (active) initPlugin(frame);
+			if (active) initPlugin(frame!);
 			return active;
 		}
 	);

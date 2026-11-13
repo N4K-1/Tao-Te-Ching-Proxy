@@ -1,7 +1,7 @@
 {
 	"name": "scramjet-root",
 	"version": "1.0.0",
-	"description": "",
+	"description": "<h1 align=\"center\">Scramjet</h1>\r <div align=\"center\">\r   <img src=\"assets/scramjet.png\" height=\"200\" />\r </div>",
 	"type": "module",
 	"keywords": [],
 	"author": "Mercury Workshop",
@@ -39,5 +39,17 @@
 		"@fontsource/plus-jakarta-sans": "^5.3.0",
 		"prettier": "^3.6.2",
 		"rss-parser": "^3.13.0"
-	}
+	},
+	"main": "index.js",
+	"directories": {
+		"test": "tests"
+	},
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/N4K-1/congenial-fortnight.git"
+	},
+	"bugs": {
+		"url": "https://github.com/N4K-1/congenial-fortnight/issues"
+	},
+	"homepage": "https://github.com/N4K-1/congenial-fortnight#readme"
 }

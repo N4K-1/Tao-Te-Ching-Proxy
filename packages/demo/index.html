@@ -2,9 +2,18 @@
 <html lang="en">
 	<head>
 		<meta charset="UTF-8" />
-		<link rel="icon" type="image/svg+xml" href="/icon.png" />
+		<link id="project-favicon" rel="icon" type="image/svg+xml" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-		<title>Scramjet Demo</title>
+		<title>project</title>
+		<script>
+			const icons = ["★", "✦", "●", "◆", "⚡"];
+			const color = ["#8ebeff", "#72d6ff", "#b5a4ff", "#76e0c0"][
+				Math.floor(Math.random() * 4)
+			];
+			const icon = icons[Math.floor(Math.random() * icons.length)];
+			const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#0b1b31"/><text x="16" y="23" text-anchor="middle" font-size="21" fill="${color}">${icon}</text></svg>`;
+			document.getElementById("project-favicon").href = `data:image/svg+xml,${encodeURIComponent(svg)}`;
+		</script>
 
 		<script src="/scramjet/scramjet.js"></script>
 		<script src="/controller/controller.api.js"></script>
