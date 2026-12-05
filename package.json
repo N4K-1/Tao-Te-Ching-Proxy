@@ -1,10 +1,13 @@
 {
-	"name": "scramjet-root",
-	"version": "1.0.0",
-	"description": "<h1 align=\"center\">Scramjet</h1>\r <div align=\"center\">\r   <img src=\"assets/scramjet.png\" height=\"200\" />\r </div>",
+	"name": "tao-te-ching-proxy",
+	"version": "1.0.0-beta.1",
+	"description": "<h1 align=\"center\">Tao Te Ching Proxy</h1>\r <div align=\"center\">\r   <img src=\"assets/flamingtext_com-183534362.png\" height=\"200\" />\r </div>",
 	"type": "module",
 	"keywords": [],
 	"author": "Mercury Workshop",
+	"contributors": [
+		"N4K-1 <nkck304@gmail.com>"
+	],
 	"license": "AGPL-3.0-only",
 	"packageManager": "pnpm@10.12.1",
 	"scripts": {
@@ -46,10 +49,10 @@
 	},
 	"repository": {
 		"type": "git",
-		"url": "git+https://github.com/N4K-1/congenial-fortnight.git"
+		"url": "git+https://github.com/N4K-1/tao-te-ching-proxy.git"
 	},
 	"bugs": {
-		"url": "https://github.com/N4K-1/congenial-fortnight/issues"
+		"url": "https://github.com/N4K-1/tao-te-ching-proxy/issues"
 	},
-	"homepage": "https://github.com/N4K-1/congenial-fortnight#readme"
+	"homepage": "https://github.com/N4K-1/tao-te-ching-proxy#readme"
 }
