@@ -10,7 +10,7 @@
 
 ##
 
-Tao Te Ching is a browser-style web app built on the Scramjet proxy. It combines a tabbed browsing workspace with a set of built-in pages and tools. The project lives in the Scramjet monorepo and uses its browser-side rewriting and transport packages to load remote websites inside the app.
+Tao Te Ching is a browser-style web app built on the [Scramjet](https://https://github.com/MercuryWorkshop/scramjet) proxy. It combines a tabbed browsing workspace with a set of built-in pages and tools. The project lives in the Scramjet monorepo and uses its browser-side rewriting and transport packages to load remote websites inside the app.
 
 ## What’s in the app
 
@@ -44,7 +44,7 @@ The default local ports are:
 
 | Service | Port | Purpose |
 | --- | ---: | --- |
-| Demo | `4141` | Tao web app |
+| Demo | `4141` | Tao The Ching web app |
 | Wisp | `4142` | WebSocket transport for proxied requests |
 | RSS | `4143` | News feed endpoint used on the home page |
 
@@ -61,20 +61,20 @@ cd ../..
 pnpm exec rspack build --mode production
 ```
 
-Build the Tao demo’s static site with:
+Build Tao Te Ching demo’s static site with:
 
 ```sh
 pnpm --filter @mercuryworkshop/scramjet-demo build
 ```
 
-Vite writes the static output to `packages/demo/dist`. The demo build expects the Scramjet and controller distribution files to be available in the workspace dependencies; run the Rspack package build first when those outputs are missing or stale. Serve the resulting directory from a web server configured for the deployment environment. The local Wisp and RSS services started by `pnpm dev` are development services; production deployments need reachable equivalents and appropriate URLs/configuration.
+Vite writes the static output to `packages/demo/dist`. The demo build expects the Scramjet and controller distribution files to be available in the workspace dependencies; run the Rspack package build first when those outputs are missing or stale. Serve the resulting directory from a web server configured for the deployment environment. The local Wisp and RSS services started by `pnpm dev` are development services, production deployments need reachable equivalents and appropriate URLs/configuration.
 
 ## Project layout
 
 | Path | Contents |
 | --- | --- |
-| `packages/demo/src/App.tsx` | Browser shell, tabs, and address bar |
-| `packages/demo/src/pages/` | Home, games, settings, school, and other app pages |
+| `packages/demo/src/App.tsx` | Browser shell, tabs, address bar |
+| `packages/demo/src/pages/` | Home, games, settings, and other app pages |
 | `packages/demo/public/` | Static assets and service worker |
 | `packages/core/` | Scramjet rewriting engine and WebAssembly rewriter |
 | `packages/controller/` | Browser integration and proxy controller |
@@ -86,3 +86,4 @@ Vite writes the static output to `packages/demo/dist`. The demo build expects th
 - Proxying websites depends on the configured transport and server. Some sites may not work because of their own security policies, authentication flows, or media/network requirements.
 - The development Wisp server permits loopback and private IP addresses for local development. Do not expose that development server to untrusted networks without reviewing its configuration.
 - The root package uses the `AGPL-3.0-only` license. See the package manifests for the individual workspace packages’ metadata.
+- Under `AGPL-3.0-only` of the original [Scramjet](https://https://github.com/MercuryWorkshop/scramjet), changes are required to be stated, so changes from the original Scramjet repo is in `CHANGELOG.md`.
