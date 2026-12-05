@@ -37,7 +37,7 @@ const RSS_PORT = Number(process.env.RSS_PORT || 4143);
 const rssParser = new Parser({
   timeout: 8000,
   headers: {
-    "User-Agent": "Liberty-Unblocker/1.0 RSS Reader",
+    "User-Agent": "Tao-Unblocker/1.0 RSS Reader",
   },
 });
 

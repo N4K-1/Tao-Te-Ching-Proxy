@@ -3,6 +3,8 @@ import BrowserWorkspace from "./pages/BrowserView";
 import {
 	createBrowserTab,
 	Omnibox,
+	INTERNAL_PAGE_URLS,
+	normalizeAddress,
 	type BrowserTab,
 } from "./pages/BrowserView";
 import { Dock } from "./pages/Dock";
@@ -22,7 +24,21 @@ const App: Component<
 		activeTabId: string;
 	}
 > = function (cx) {
-	this.tabs ??= [createBrowserTab()];
+	const requestedDestination = new URLSearchParams(location.search).get("goto");
+	const initialDestination = requestedDestination
+		? normalizeAddress(requestedDestination) || INTERNAL_PAGE_URLS.home
+		: INTERNAL_PAGE_URLS.home;
+	this.tabs ??= [
+		createBrowserTab(
+			initialDestination === INTERNAL_PAGE_URLS.home ? "Home - Tao" : "New Tab",
+			initialDestination,
+		),
+	];
+	if (requestedDestination) {
+		const cleanUrl = new URL(location.href);
+		cleanUrl.searchParams.delete("goto");
+		history.replaceState(null, "", `${cleanUrl.pathname}${cleanUrl.search}${cleanUrl.hash}`);
+	}
 	this.activeTabId ??= this.tabs[0].id;
 
 	const activeTab = () =>

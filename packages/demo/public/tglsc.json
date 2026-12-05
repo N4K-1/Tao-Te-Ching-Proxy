@@ -1,0 +1,500 @@
+[
+ {
+  "name": "Slope",
+  "url": "/games/tglsc/_cdn/assets/applications/content/slopenew/",
+  "image": "/games/tglsc/thumbs/slopenew.png",
+  "category": "tglsc"
+ },
+ {
+  "name": "Cubefield",
+  "url": "/games/tglsc/_cdn/assets/applications/content/cubefield/",
+  "image": "/games/tglsc/thumbs/cubefield.png",
+  "category": "tglsc"
+ },
+ {
+  "name": "Tunnel Rush",
+  "url": "/games/tglsc/_cdn/assets/applications/content/tunnel-rush/",
+  "image": "/games/tglsc/thumbs/tunnel-rush.png",
+  "category": "tglsc"
+ },
+ {
+  "name": "Death Run 3D",
+  "url": "/games/tglsc/_cdn/assets/applications/content/death-run-3d/",
+  "image": "/games/tglsc/thumbs/death-run-3d.png",
+  "category": "tglsc"
+ },
+ {
+  "name": "Big Tower Tiny Square",
+  "url": "/games/tglsc/_cdn/assets/applications/content/big-tower-tiny-square/",
+  "image": "/games/tglsc/thumbs/big-tower-tiny-square.png",
+  "category": "tglsc"
+ },
+ {
+  "name": "Cluster Rush",
+  "url": "/games/tglsc/_cdn/assets/applications/content/cluster-rush/",
+  "image": "/games/tglsc/thumbs/cluster-rush.png",
+  "category": "tglsc"
+ },
+ {
+  "name": "WebGL Fluid",
+  "url": "/games/tglsc/_cdn/assets/applications/content/webgl-fluid/",
+  "image": "/games/tglsc/thumbs/webgl-fluid.png",
+  "category": "tglsc"
+ },
+ {
+  "name": "Top Driver",
+  "url": "/games/tglsc/_cdn/assets/applications/content/top-driver/",
+  "image": "/games/tglsc/thumbs/top-driver.png",
+  "category": "tglsc"
+ },
+ {
+  "name": "Tuner Racer",
+  "url": "/games/tglsc/_cdn/assets/applications/content/tuner-racer/",
+  "image": "/games/tglsc/thumbs/tuner-racer.png",
+  "category": "tglsc"
+ },
+ {
+  "name": "Ducklings.io",
+  "url": "/games/tglsc/_cdn/assets/applications/content/ducklings-io/",
+  "image": "/games/tglsc/thumbs/ducklings-io.png",
+  "category": "tglsc"
+ },
+ {
+  "name": "GunNight.io",
+  "url": "/games/tglsc/_cdn/assets/applications/content/gunnight-io/",
+  "image": "/games/tglsc/thumbs/gunnight-io.png",
+  "category": "tglsc"
+ },
+ {
+  "name": "Rise Higher",
+  "url": "/games/tglsc/_cdn/assets/applications/content/rise-higher/",
+  "image": "/games/tglsc/thumbs/rise-higher.png",
+  "category": "tglsc"
+ },
+ {
+  "name": "Top Driver 2",
+  "url": "/games/tglsc/_cdn/assets/applications/content/top-driver-2/",
+  "image": "/games/tglsc/thumbs/top-driver-2.png",
+  "category": "tglsc"
+ },
+ {
+  "name": "Madalin Stunt Cars 2",
+  "url": "/games/tglsc/_cdn/assets/applications/content/madalin-stunt-cars-2/",
+  "image": "/games/tglsc/thumbs/madalin-stunt-cars-2.png",
+  "category": "tglsc"
+ },
+ {
+  "name": "WebGL Water",
+  "url": "/games/tglsc/_cdn/assets/applications/content/webgl-water/",
+  "image": "/games/tglsc/thumbs/webgl-water.png",
+  "category": "tglsc"
+ },
+ {
+  "name": "Escape Road 2",
+  "url": "/games/tglsc/_cdn/assets/applications/content/escape-road-2/",
+  "image": "/games/tglsc/thumbs/escape-road-2.png",
+  "category": "tglsc"
+ },
+ {
+  "name": "Escape Road 3",
+  "url": "/games/tglsc/_cdn/assets/applications/content/escape-road-3/",
+  "image": "/games/tglsc/thumbs/escape-road-3.png",
+  "category": "tglsc"
+ },
+ {
+  "name": "Space Waves",
+  "url": "/games/tglsc/_cdn/assets/applications/content/space-waves/",
+  "image": "/games/tglsc/thumbs/space-waves.png",
+  "category": "tglsc"
+ },
+ {
+  "name": "Madalin Stunt Cars 3",
+  "url": "/games/tglsc/_cdn/assets/applications/content/madalin-stunt-cars-3/",
+  "image": "/games/tglsc/thumbs/madalin-stunt-cars-3.png",
+  "category": "tglsc"
+ },
+ {
+  "name": "Traffic Racer",
+  "url": "/games/tglsc/_cdn/assets/applications/content/traffic-racer-release2/",
+  "image": "/games/tglsc/thumbs/traffic-racer-release2.png",
+  "category": "tglsc"
+ },
+ {
+  "name": "Crazy City Racing",
+  "url": "/games/tglsc/_cdn/assets/applications/content/crazy-city-racing/",
+  "image": "/games/tglsc/thumbs/crazy-city-racing.png",
+  "category": "tglsc"
+ },
+ {
+  "name": "DriveOff",
+  "url": "/games/tglsc/_cdn/assets/applications/content/driveoff/",
+  "image": "/games/tglsc/thumbs/driveoff.png",
+  "category": "tglsc"
+ },
+ {
+  "name": "Bus Simulator: EVO",
+  "url": "/games/tglsc/_cdn/assets/applications/content/bus-simulator-evo/",
+  "image": "/games/tglsc/thumbs/bus-simulator-evo.png",
+  "category": "tglsc"
+ },
+ {
+  "name": "Crazy Cars!",
+  "url": "/games/tglsc/_cdn/assets/applications/content/crazy-cars/",
+  "image": "/games/tglsc/thumbs/crazy-cars.png",
+  "category": "tglsc"
+ },
+ {
+  "name": "Crazy Bikes!",
+  "url": "/games/tglsc/_cdn/assets/applications/content/crazy-bikes/",
+  "image": "/games/tglsc/thumbs/crazy-bikes.png",
+  "category": "tglsc"
+ },
+ {
+  "name": "FullSpeed Racing",
+  "url": "/games/tglsc/_cdn/assets/applications/content/fullspeed-racing/",
+  "image": "/games/tglsc/thumbs/fullspeed-racing.png",
+  "category": "tglsc"
+ },
+ {
+  "name": "Fear Response",
+  "url": "/games/tglsc/_cdn/assets/applications/content/fear-response/",
+  "image": "/games/tglsc/thumbs/fear-response.png",
+  "category": "tglsc"
+ },
+ {
+  "name": "Snow Plow",
+  "url": "/games/tglsc/_cdn/assets/applications/content/snow-plow/",
+  "image": "/games/tglsc/thumbs/snow-plow.png",
+  "category": "tglsc"
+ },
+ {
+  "name": "Harvest Simulator",
+  "url": "/games/tglsc/_cdn/assets/applications/content/harvest-simulator/",
+  "image": "/games/tglsc/thumbs/harvest-simulator.png",
+  "category": "tglsc"
+ },
+ {
+  "name": "Skyblock Survival 3D",
+  "url": "/games/tglsc/_cdn/assets/applications/content/skyblock-3d/",
+  "image": "/games/tglsc/thumbs/skyblock-3d.png",
+  "category": "tglsc"
+ },
+ {
+  "name": "Rogue Within",
+  "url": "/games/tglsc/_cdn/assets/applications/content/rogue-within/",
+  "image": "/games/tglsc/thumbs/rogue-within.png",
+  "category": "tglsc"
+ },
+ {
+  "name": "Funny Shooter 2",
+  "url": "/games/tglsc/_cdn/assets/applications/content/funny-shooter-2/",
+  "image": "/games/tglsc/thumbs/funny-shooter-2.png",
+  "category": "tglsc"
+ },
+ {
+  "name": "Skibidi Toilet 1v100",
+  "url": "/games/tglsc/_cdn/assets/applications/content/skibidi-1v100/",
+  "image": "/games/tglsc/thumbs/skibidi-1v100.png",
+  "category": "tglsc"
+ },
+ {
+  "name": "BodyCam",
+  "url": "/games/tglsc/_cdn/assets/applications/content/bodycam/",
+  "image": "/games/tglsc/thumbs/bodycam.png",
+  "category": "tglsc"
+ },
+ {
+  "name": "Feral Frontier",
+  "url": "/games/tglsc/_cdn/assets/applications/content/feral-frontier/",
+  "image": "/games/tglsc/thumbs/feral-frontier.png",
+  "category": "tglsc"
+ },
+ {
+  "name": "Granny Prison Escape",
+  "url": "/games/tglsc/_cdn/assets/applications/content/granny-prison-escape/",
+  "image": "/games/tglsc/thumbs/granny-prison-escape.png",
+  "category": "tglsc"
+ },
+ {
+  "name": "Granny Forest Escape",
+  "url": "/games/tglsc/_cdn/assets/applications/content/granny-forest-escape/",
+  "image": "/games/tglsc/thumbs/granny-forest-escape.png",
+  "category": "tglsc"
+ },
+ {
+  "name": "The Visitor",
+  "url": "/games/tglsc/_cdn/assets/applications/content/the-visitor/",
+  "image": "/games/tglsc/thumbs/the-visitor.png",
+  "category": "tglsc"
+ },
+ {
+  "name": "The Visitor: Massacre",
+  "url": "/games/tglsc/_cdn/assets/applications/content/the-visitor-massacre/",
+  "image": "/games/tglsc/thumbs/the-visitor-massacre.png",
+  "category": "tglsc"
+ },
+ {
+  "name": "Sniper Shot Bullet Time",
+  "url": "/games/tglsc/_cdn/assets/applications/content/sniper-shot-bullet-time/",
+  "image": "/games/tglsc/thumbs/sniper-shot-bullet-time.png",
+  "category": "tglsc"
+ },
+ {
+  "name": "Kiosk",
+  "url": "/games/tglsc/_cdn/assets/applications/content/kiosk/",
+  "image": "/games/tglsc/thumbs/kiosk.png",
+  "category": "tglsc"
+ },
+ {
+  "name": "Hide and Seek Pro",
+  "url": "/games/tglsc/_cdn/assets/applications/content/hide-and-seek-pro/",
+  "image": "/games/tglsc/thumbs/hide-and-seek-pro.png",
+  "category": "tglsc"
+ },
+ {
+  "name": "Granny 4",
+  "url": "/games/tglsc/_cdn/assets/applications/content/granny-4/",
+  "image": "/games/tglsc/thumbs/granny-4.png",
+  "category": "tglsc"
+ },
+ {
+  "name": "Raft Survival",
+  "url": "/games/tglsc/_cdn/assets/applications/content/raft-survival/",
+  "image": "/games/tglsc/thumbs/raft-survival.png",
+  "category": "tglsc"
+ },
+ {
+  "name": "Dead Rails",
+  "url": "/games/tglsc/_cdn/assets/applications/content/dead-rails/",
+  "image": "/games/tglsc/thumbs/dead-rails.png",
+  "category": "tglsc"
+ },
+ {
+  "name": "Ultimate Car Driving Simulator",
+  "url": "/games/tglsc/_cdn/assets/applications/content/ultimate-car-driving-simulator/",
+  "image": "/games/tglsc/thumbs/ultimate-car-driving-simulator.png",
+  "category": "tglsc"
+ },
+ {
+  "name": "Traffic Tour",
+  "url": "/games/tglsc/_cdn/assets/applications/content/traffic-tour/",
+  "image": "/games/tglsc/thumbs/traffic-tour.png",
+  "category": "tglsc"
+ },
+ {
+  "name": "Drift Hunters Pro",
+  "url": "/games/tglsc/_cdn/assets/applications/content/drift-hunters-pro/",
+  "image": "/games/tglsc/thumbs/drift-hunters-pro.png",
+  "category": "tglsc"
+ },
+ {
+  "name": "Scary Teacher 3D",
+  "url": "/games/tglsc/_cdn/assets/applications/content/scary-teacher-3d/",
+  "image": "/games/tglsc/thumbs/scary-teacher-3d.png",
+  "category": "tglsc"
+ },
+ {
+  "name": "Spy Highway",
+  "url": "/games/tglsc/_cdn/assets/applications/content/spy-highway/",
+  "image": "/games/tglsc/thumbs/spy-highway.png",
+  "category": "tglsc"
+ },
+ {
+  "name": "Block Tech: Epic Sandbox",
+  "url": "/games/tglsc/_cdn/assets/applications/content/block-tech/",
+  "image": "/games/tglsc/thumbs/block-tech.png",
+  "category": "tglsc"
+ },
+ {
+  "name": "Indian Truck Driving",
+  "url": "/games/tglsc/_cdn/assets/applications/content/indian-truck-driving/",
+  "image": "/games/tglsc/thumbs/indian-truck-driving.png",
+  "category": "tglsc"
+ },
+ {
+  "name": "Optric",
+  "url": "/games/tglsc/_cdn/assets/applications/content/optric/",
+  "image": "/games/tglsc/thumbs/optric.png",
+  "category": "tglsc"
+ },
+ {
+  "name": "Sling Drift",
+  "url": "/games/tglsc/_cdn/assets/applications/content/sling-drift/",
+  "image": "/games/tglsc/thumbs/sling-drift.png",
+  "category": "tglsc"
+ },
+ {
+  "name": "Blacktop: Police Chase",
+  "url": "/games/tglsc/_cdn/assets/applications/content/blacktop-police-chase/",
+  "image": "/games/tglsc/thumbs/blacktop-police-chase.png",
+  "category": "tglsc"
+ },
+ {
+  "name": "Drag Racer V3",
+  "url": "/games/tglsc/_cdn/assets/applications/content/drag-racer-v3/",
+  "image": "/games/tglsc/thumbs/drag-racer-v3.png",
+  "category": "tglsc"
+ },
+ {
+  "name": "Revolution Idle X",
+  "url": "/games/tglsc/_cdn/assets/applications/content/revolution-idle-x/",
+  "image": "/games/tglsc/thumbs/revolution-idle-x.png",
+  "category": "tglsc"
+ },
+ {
+  "name": "Stunt Car Challenge 3",
+  "url": "/games/tglsc/_cdn/assets/applications/content/stunt-car-challenge-3/",
+  "image": "/games/tglsc/thumbs/stunt-car-challenge-3.png",
+  "category": "tglsc"
+ },
+ {
+  "name": "Drag Racing Rivals",
+  "url": "/games/tglsc/_cdn/assets/applications/content/drag-racing-rivals/",
+  "image": "/games/tglsc/thumbs/drag-racing-rivals.png",
+  "category": "tglsc"
+ },
+ {
+  "name": "Burnout Drift Hilltop",
+  "url": "/games/tglsc/_cdn/assets/applications/content/burnout-drift-hilltop/",
+  "image": "/games/tglsc/thumbs/burnout-drift-hilltop.png",
+  "category": "tglsc"
+ },
+ {
+  "name": "Pako Highway",
+  "url": "/games/tglsc/_cdn/assets/applications/content/pako-highway/",
+  "image": "/games/tglsc/thumbs/pako-highway.png",
+  "category": "tglsc"
+ },
+ {
+  "name": "Rocket Soccer Derby",
+  "url": "/games/tglsc/_cdn/assets/applications/content/rocket-soccer-derby/",
+  "image": "/games/tglsc/thumbs/rocket-soccer-derby.png",
+  "category": "tglsc"
+ },
+ {
+  "name": "4x4 Offroad",
+  "url": "/games/tglsc/_cdn/assets/applications/content/4x4/",
+  "image": "/games/tglsc/thumbs/4x4.png",
+  "category": "tglsc"
+ },
+ {
+  "name": "Rallypoint",
+  "url": "/games/tglsc/_cdn/assets/applications/content/rallypoint/",
+  "image": "/games/tglsc/thumbs/rallypoint.png",
+  "category": "tglsc"
+ },
+ {
+  "name": "CarX Drift",
+  "url": "/games/tglsc/_cdn/assets/applications/content/carx-drift/",
+  "image": "/games/tglsc/thumbs/carx-drift.png",
+  "category": "tglsc"
+ },
+ {
+  "name": "RaceMax",
+  "url": "/games/tglsc/_cdn/assets/applications/content/racemax/",
+  "image": "/games/tglsc/thumbs/racemax.png",
+  "category": "tglsc"
+ },
+ {
+  "name": "Cool Cars Highway",
+  "url": "/games/tglsc/_cdn/assets/applications/content/cool-cars-highway/",
+  "image": "/games/tglsc/thumbs/cool-cars-highway.png",
+  "category": "tglsc"
+ },
+ {
+  "name": "Drive Zone",
+  "url": "/games/tglsc/_cdn/assets/applications/content/drive-zone/",
+  "image": "/games/tglsc/thumbs/drive-zone.png",
+  "category": "tglsc"
+ },
+ {
+  "name": "Super Crew",
+  "url": "/games/tglsc/_cdn/assets/applications/content/super-crew/",
+  "image": "/games/tglsc/thumbs/super-crew.png",
+  "category": "tglsc"
+ },
+ {
+  "name": "Bridge Constructor",
+  "url": "/games/tglsc/_cdn/assets/applications/content/bridge-constructor/",
+  "image": "/games/tglsc/thumbs/bridge-constructor.png",
+  "category": "tglsc"
+ },
+ {
+  "name": "4WD Only Up!",
+  "url": "/games/tglsc/_cdn/assets/applications/content/4wd-only-up/",
+  "image": "/games/tglsc/thumbs/4wd-only-up.png",
+  "category": "tglsc"
+ },
+ {
+  "name": "The Long Drive",
+  "url": "/games/tglsc/_cdn/assets/applications/content/the-long-drive/",
+  "image": "/games/tglsc/thumbs/the-long-drive.png",
+  "category": "tglsc"
+ },
+ {
+  "name": "Boxes & Mechanisms",
+  "url": "/games/tglsc/_cdn/assets/applications/content/boxes-and-mechanisms/",
+  "image": "/games/tglsc/thumbs/boxes-and-mechanisms.png",
+  "category": "tglsc"
+ },
+ {
+  "name": "Sky Balance",
+  "url": "/games/tglsc/_cdn/assets/applications/content/sky-balance/",
+  "image": "/games/tglsc/thumbs/sky-balance.png",
+  "category": "tglsc"
+ },
+ {
+  "name": "Racing Limits",
+  "url": "/games/tglsc/_cdn/assets/applications/content/racing-limits/",
+  "image": "/games/tglsc/thumbs/racing-limits.png",
+  "category": "tglsc"
+ },
+ {
+  "name": "Punch The Trump",
+  "url": "/games/tglsc/_cdn/assets/applications/content/punch-the-trump/",
+  "image": "/games/tglsc/thumbs/punch-the-trump.png",
+  "category": "tglsc"
+ },
+ {
+  "name": "Farm Simulator: Evo",
+  "url": "/games/tglsc/_cdn/assets/applications/content/farm-simulator-evo/",
+  "image": "/games/tglsc/thumbs/farm-simulator-evo.png",
+  "category": "tglsc"
+ },
+ {
+  "name": "Coach Bus Simulator",
+  "url": "/games/tglsc/_cdn/assets/applications/content/coach-bus-simulator/",
+  "image": "/games/tglsc/thumbs/coach-bus-simulator.png",
+  "category": "tglsc"
+ },
+ {
+  "name": "My Water Park",
+  "url": "/games/tglsc/_cdn/assets/applications/content/my-water-park/",
+  "image": "/games/tglsc/thumbs/my-water-park.png",
+  "category": "tglsc"
+ },
+ {
+  "name": "Drag Racer",
+  "url": "/games/tglsc/_cdn/assets/applications/content/drag-racer/",
+  "image": "/games/tglsc/thumbs/drag-racer.png",
+  "category": "tglsc"
+ },
+ {
+  "name": "Stickman Rebirth",
+  "url": "/games/tglsc/_cdn/assets/applications/content/stickman-rebirth/",
+  "image": "/games/tglsc/thumbs/stickman-rebirth.png",
+  "category": "tglsc"
+ },
+ {
+  "name": "Labubu Cart Ride",
+  "url": "/games/tglsc/_cdn/assets/applications/content/labubu-cart-ride/",
+  "image": "/games/tglsc/thumbs/labubu-cart-ride.png",
+  "category": "tglsc"
+ },
+ {
+  "name": "Fortress Merge",
+  "url": "/games/tglsc/_cdn/assets/applications/content/fortress-merge/",
+  "image": "/games/tglsc/thumbs/fortress-merge.png",
+  "category": "tglsc"
+ }
+]

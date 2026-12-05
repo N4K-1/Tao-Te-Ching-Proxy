@@ -11,7 +11,7 @@ export const AVAILABLE_TRANSPORTS: ReadonlyArray<{
 ];
 const DEFAULT_WISP_URL = import.meta.env.VITE_WISP_URL;
 const DEFAULT_TRANSPORT: AvailableTransports = "libcurl";
-const DEFAULT_HOME_URL = "https://google.com";
+const DEFAULT_HOME_URL = "https://tungtung.baby/";
 const DEFAULT_MAX_REQUESTS = 200;
 
 export const demoSettingsStore = createStore(
@@ -27,6 +27,13 @@ export const demoSettingsStore = createStore(
 		autosave: "auto",
 	}
 );
+
+try {
+	const savedHomeUrl = new URL(demoSettingsStore.homeUrl);
+	if (/^\d{1,3}(?:\.\d{1,3}){3}$/.test(savedHomeUrl.hostname)) {
+		demoSettingsStore.homeUrl = DEFAULT_HOME_URL;
+	}
+} catch {}
 
 export function normalizeWispUrl(value: string) {
 	const trimmed = value.trim();

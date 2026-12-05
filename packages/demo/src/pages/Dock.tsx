@@ -39,7 +39,7 @@ export const Dock: Component<DockProps> = function () {
             <span class="material-symbols-outlined">chevron_right</span>
           </button>
         ) : (
-          <nav class="app-dock" aria-label="Liberty navigation">
+          <nav class="app-dock" aria-label="Tao navigation">
             {items.map((item) => (
               <button
                 type="button"

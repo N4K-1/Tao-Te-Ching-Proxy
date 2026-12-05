@@ -71,7 +71,7 @@ export const HomePage: Component<HomePageProps> = function (cx) {
 		let suggestionRequest = 0;
 		let suggestionTimer: number | undefined;
 
-		const navigate = (url: string) => view.parent.postMessage({ type: "liberty:navigate", url }, "*");
+		const navigate = (url: string) => view.parent.postMessage({ type: "tao:navigate", url }, "*");
 		const showSuggestions = (items: string[]) => {
 			autocomplete.replaceChildren();
 			selected = -1;
@@ -88,7 +88,7 @@ export const HomePage: Component<HomePageProps> = function (cx) {
 			const query = input.value.trim();
 			if (!query) { showSuggestions([]); return; }
 			const request = ++suggestionRequest;
-			view.parent.postMessage({ type: "liberty:autocomplete-request", query, request }, "*");
+			view.parent.postMessage({ type: "tao:autocomplete-request", query, request }, "*");
 		};
 		form.onsubmit = (event) => { event.preventDefault(); if (input.value.trim()) navigate(input.value); };
 		input.oninput = () => { if (suggestionTimer) view.clearTimeout(suggestionTimer); suggestionTimer = view.setTimeout(renderSuggestions, 180); };
@@ -137,7 +137,7 @@ export const HomePage: Component<HomePageProps> = function (cx) {
 		const requestWeatherLocation = async () => {
 			if (!view.navigator.geolocation) { await loadIpLocation(); return; }
 			showWeatherLoading("Requesting location…");
-			view.parent.postMessage({ type: "liberty:geolocation-request" }, "*");
+			view.parent.postMessage({ type: "tao:geolocation-request" }, "*");
 		};
 		weatherWidget.addEventListener("click", () => { void requestWeatherLocation(); });
 
@@ -147,7 +147,7 @@ export const HomePage: Component<HomePageProps> = function (cx) {
 			for (const article of articles) {
 				const item = doc.createElement("li"); item.className = "rss-item";
 				const link = doc.createElement("a"); link.className = "rss-link"; link.href = article.link ?? ""; link.textContent = article.title ?? ""; link.rel = "noopener noreferrer"; link.target = "_blank";
-				link.onclick = (event) => { event.preventDefault(); const rawUrl = String(article.link || "").trim(); if (!rawUrl) return; try { const parsed = new URL(rawUrl); if (["localhost", "127.0.0.1", "::1"].includes(parsed.hostname.toLowerCase())) return; } catch { return; } view.parent.postMessage({ type: "liberty:open-new-tab", url: rawUrl }, "*"); };
+				link.onclick = (event) => { event.preventDefault(); const rawUrl = String(article.link || "").trim(); if (!rawUrl) return; try { const parsed = new URL(rawUrl); if (["localhost", "127.0.0.1", "::1"].includes(parsed.hostname.toLowerCase())) return; } catch { return; } view.parent.postMessage({ type: "tao:open-new-tab", url: rawUrl }, "*"); };
 				const source = doc.createElement("span"); source.className = "rss-source"; source.textContent = article.source || "News";
 				item.append(link, source); rssList.append(item);
 			}
@@ -155,8 +155,8 @@ export const HomePage: Component<HomePageProps> = function (cx) {
 		};
 		const loadHeadlines = async () => { try { const response = await view.fetch("http://localhost:4143/api/news", { cache: "no-store" }); if (!response.ok) throw new Error("News request failed"); const data = await response.json(); renderHeadlines(Array.isArray(data?.articles) ? data.articles : []); } catch { renderHeadlines([]); } };
 		view.addEventListener("message", (event) => {
-			if (event.data?.type === "liberty:autocomplete-response" && event.data.request === suggestionRequest) showSuggestions(Array.isArray(event.data.suggestions) ? event.data.suggestions : []);
-			if (event.data?.type === "liberty:geolocation-response") {
+			if (event.data?.type === "tao:autocomplete-response" && event.data.request === suggestionRequest) showSuggestions(Array.isArray(event.data.suggestions) ? event.data.suggestions : []);
+			if (event.data?.type === "tao:geolocation-response") {
 				if (event.data.success && Number.isFinite(event.data.latitude) && Number.isFinite(event.data.longitude)) void getWeatherForCoordinates(Number(event.data.latitude), Number(event.data.longitude)); else void loadIpLocation();
 			}
 		});
@@ -170,7 +170,7 @@ export const HomePage: Component<HomePageProps> = function (cx) {
 	};
 
 	return <main class="sheet"><div class="main-center">
-		<div title="Project Liberty" class="flex-center logo-wrapper header-center"><div style="display: flex; flex-direction: column; align-items: center"><div style="font-size: 1.2em; margin-bottom: 0.2em; color: #fff">Welcome to</div><img class="logo-image" src={this.logo} alt="Project Liberty" /></div></div>
+		<div title="Project Tao" class="flex-center logo-wrapper header-center"><div style="display: flex; flex-direction: column; align-items: center"><div style="font-size: 1.2em; margin-bottom: 0.2em; color: #fff">Welcome to</div><img class="logo-image" src={this.logo} alt="Project Tao" /></div></div>
 		<div class="flex-center desc center-margin"></div>
 		<form id="sj-form" class="flex-center search-row"><input id="sj-search-engine" value="https://www.google.com/search?q=%s" type="hidden" /><input id="sj-address" type="text" placeholder="Search the web freely" autocomplete="off" /><div id="autocomplete" class="autocomplete" hidden></div><button id="sj-go" type="submit"><span>Go</span></button></form>
 		<div id="weather-widget" class="weather-widget" hidden><div class="weather-header"><div class="weather-title">Weather</div><div id="weather-location" class="weather-location">Use my location</div></div><div class="weather-body"><div class="weather-temp"><span id="weather-temp" class="weather-temp-value">--</span><span class="weather-temp-unit">°C</span></div><div class="weather-condition"><iconify-icon id="weather-icon" class="weather-icon" icon="mdi:weather-sunny"></iconify-icon><span id="weather-condition">Tap to enable</span></div></div></div>

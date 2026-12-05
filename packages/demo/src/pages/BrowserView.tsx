@@ -9,8 +9,11 @@ import { demoSettingsStore } from "../store";
 import apps from "./apps.html?raw";
 import chat from "./chat.html?raw";
 import settings from "./settings.html?raw";
-import { GamesPage, gamesPageStyles } from "./GamesPage";
+import school from "./school.html?raw";
+import { GamesPage } from "./GamesPage";
+import gamesPageStyles from "./games.css?raw";
 import { HomePage, homePageStyles } from "./HomePage";
+import schoolPageStyles from "./schoolpage.css?raw";
 import flamingTextLogo from "../../../../assets/flamingtext_com-183534362.png?inline";
 import {
   ManagedPlugin,
@@ -102,14 +105,16 @@ class GameAssetCompatibilityPlugin extends ManagedPlugin {
 
 export const INTERNAL_PAGE_URLS = {
   home: "",
-  games: "liberty://games",
-  apps: "liberty://apps",
-  chat: "liberty://chat",
-  settings: "liberty://settings",
+  school: "tao://school",
+  games: "tao://games",
+  apps: "tao://apps",
+  chat: "tao://chat",
+  settings: "tao://settings",
 } as const;
 
 const INTERNAL_PAGE_TITLES: Record<string, string> = {
-  [INTERNAL_PAGE_URLS.home]: "Home",
+  [INTERNAL_PAGE_URLS.home]: "Home - Tao",
+  [INTERNAL_PAGE_URLS.school]: "Northstar Learning",
   [INTERNAL_PAGE_URLS.games]: "Games",
   [INTERNAL_PAGE_URLS.apps]: "Apps",
   [INTERNAL_PAGE_URLS.chat]: "Chat",
@@ -117,16 +122,18 @@ const INTERNAL_PAGE_TITLES: Record<string, string> = {
 };
 
 const internalPageSources: Record<string, string> = {
+	[INTERNAL_PAGE_URLS.school]: school,
   [INTERNAL_PAGE_URLS.apps]: apps,
   [INTERNAL_PAGE_URLS.chat]: chat,
   [INTERNAL_PAGE_URLS.settings]: settings,
 };
 const internalPageComponents: Record<string, Component<any>> = {
   [INTERNAL_PAGE_URLS.home]: HomePage,
-  [INTERNAL_PAGE_URLS.games]: GamesPage,
+	[INTERNAL_PAGE_URLS.games]: GamesPage,
 };
 const MATERIAL_PATHS: Record<string, string> = {
   home: "M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z",
+  school: "M12 3 2 8l10 5 8-4v6h2V8L12 3zm-5 9.2v3.3c0 1.7 2.2 3.5 5 3.5s5-1.8 5-3.5v-3.3l-5 2.5-5-2.5z",
   sports_esports: "M21.58 16.09l-1.09-7.66C20.21 6.46 18.52 5 16.53 5H7.47C5.48 5 3.79 6.46 3.51 8.43l-1.09 7.66C2.2 17.63 3.39 19 4.94 19h.03c.83 0 1.58-.42 2.02-1.08L9 15h6l1.99 2.92c.45.66 1.2 1.08 2.02 1.08h.03c1.55 0 2.74-1.37 2.54-2.91zM11 11H9v2H8v-2H6v-1h2V8h1v2h2v1zm4-1.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm3 3c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z",
   apps: "M4 8h4V4H4v4zm6 12h4v-4h-4v4zm-6 0h4v-4H4v4zm0-6h4v-4H4v4zm6 0h4v-4h-4v4zm6-10v4h4V4h-4zm-6 4h4V4h-4v4zm6 6h4v-4h-4v4zm0 6h4v-4h-4v4z",
   chat: "M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 9h12v2H6V9zm8 5H6v-2h8v2zm4-6H6V6h12v2z",
@@ -141,6 +148,7 @@ const createMaterialFavicon = (iconName: string, color = "#ecf8ff") => {
 
 const INTERNAL_PAGE_FAVICONS: Record<string, string> = {
   [INTERNAL_PAGE_URLS.home]: createMaterialFavicon("home"),
+  [INTERNAL_PAGE_URLS.school]: createMaterialFavicon("school"),
   [INTERNAL_PAGE_URLS.games]: createMaterialFavicon("sports_esports"),
   [INTERNAL_PAGE_URLS.apps]: createMaterialFavicon("apps"),
   [INTERNAL_PAGE_URLS.chat]: createMaterialFavicon("chat"),
@@ -148,12 +156,12 @@ const INTERNAL_PAGE_FAVICONS: Record<string, string> = {
 };
 const isInternalPage = (url: string) =>
   url === "" || Object.hasOwn(internalPageSources, url) || Object.hasOwn(internalPageComponents, url);
-const isLibertyGameUrl = (url: string) =>
+const isTaoGameUrl = (url: string) =>
   url.startsWith(
     "https://cdn.jsdelivr.net/gh/N4K-1/miniature-octo-waddle@main/html-main/",
   );
 
-const loadLibertyGame = async (iframe: HTMLIFrameElement, url: string) => {
+const loadTaoGame = async (iframe: HTMLIFrameElement, url: string) => {
   try {
     const response = await fetch(url, { cache: "no-store" });
     if (!response.ok) throw new Error("Game request failed: " + response.status);
@@ -249,9 +257,9 @@ export function navigateTab(tab: BrowserTab, url: string, record = true) {
   tab.url = url;
   if (isInternalPage(url)) {
     tabIframes.get(tab)?.setAttribute("src", loadPage(url));
-  } else if (isLibertyGameUrl(url)) {
+  } else if (isTaoGameUrl(url)) {
     const iframe = tabIframes.get(tab);
-    if (iframe) void loadLibertyGame(iframe, url);
+    if (iframe) void loadTaoGame(iframe, url);
   } else {
     tab.frame?.go(url);
   }
@@ -307,7 +315,13 @@ export const Omnibox: Component<{ tab: BrowserTab }> = function (cx) {
         <button
           type="button"
           class="nav-btn"
-          on:click={() => this.tab.frame?.reload()}
+          on:click={() => {
+            if (this.tab.url === INTERNAL_PAGE_URLS.school) {
+              navigateTab(this.tab, INTERNAL_PAGE_URLS.home);
+            } else {
+              this.tab.frame?.reload();
+            }
+          }}
         >
           <span class="material-symbols-outlined">refresh</span>
         </button>
@@ -449,6 +463,9 @@ const toBase64 = (value: string) => {
 const loadPage = (url: string) => {
   if (Object.hasOwn(internalPageComponents, url)) return "about:blank";
   let realHomepage = internalPageSources[url] ?? internalPageSources[INTERNAL_PAGE_URLS.apps];
+	if (url === INTERNAL_PAGE_URLS.school) {
+		realHomepage = realHomepage.replace("<!-- SCHOOL_STYLES -->", `<style>${schoolPageStyles}</style>`);
+	}
   realHomepage = realHomepage.replaceAll(
     "{{SCRAMJET_VERSION}}",
     String(versionInfo.version),
@@ -478,12 +495,11 @@ const renderInternalPage = (doc: Document, url: string) => {
   const isGames = url === INTERNAL_PAGE_URLS.games;
   const styles = isGames ? gamesPageStyles : homePageStyles;
   const logo = flamingTextLogo;
-  const headResources = isGames
-    ? '<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">'
-    : "";
 
   doc.open();
-  doc.write(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${isGames ? "Games | Project" : "Project"}</title>${headResources}<style>${styles}</style></head><body></body></html>`);
+  const isHome = url === INTERNAL_PAGE_URLS.home;
+  const pageTitle = isGames ? "Games" : isHome ? "Home - Tao" : "Tao";
+  doc.write(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${pageTitle}</title><style>${styles}</style></head><body></body></html>`);
   doc.close();
   const body = doc.body ?? doc.createElement("body");
   if (!body.parentNode) doc.documentElement.append(body);
@@ -501,18 +517,18 @@ const renderInternalPage = (doc: Document, url: string) => {
   ]);
   try {
     const page = isGames
-      ? <GamesPage logo={logo} />
-      : <HomePage logo={logo} version={String(versionInfo.version)} build={String(versionInfo.build)} />;
+		? <GamesPage />
+		: <HomePage logo={logo} version={String(versionInfo.version)} build={String(versionInfo.build)} />;
     body.append(page);
   } finally {
     setDomImpl(previousDom);
   }
 
-  const externalScript = doc.createElement("script");
-  externalScript.src = isGames
-    ? "https://cdn.jsdelivr.net/gh/N4K-1/miniature-octo-waddle@main/gnmath.min.js"
-    : "https://code.iconify.design/iconify-icon/2.1.0/iconify-icon.min.js";
-  doc.head.append(externalScript);
+  if (!isGames) {
+		const externalScript = doc.createElement("script");
+		externalScript.src = "https://code.iconify.design/iconify-icon/2.1.0/iconify-icon.min.js";
+		doc.head.append(externalScript);
+	}
 };
 
 const BrowserWorkspace: Component<
@@ -746,8 +762,8 @@ const BrowserWorkspace: Component<
     });
 
     if (tab.url && !isInternalPage(tab.url)) {
-      if (isLibertyGameUrl(tab.url)) {
-        void loadLibertyGame(iframe, tab.url);
+      if (isTaoGameUrl(tab.url)) {
+        void loadTaoGame(iframe, tab.url);
       } else {
         tab.frame.go(tab.url);
       }
@@ -778,7 +794,7 @@ const BrowserWorkspace: Component<
       const entry = [...iframes.entries()].find(
         ([, iframe]) => iframe.contentWindow === event.source,
       );
-      if (message?.type === "liberty:open-new-tab") {
+      if (message?.type === "tao:open-new-tab") {
         const requestedUrl = String(message.url ?? "");
         const destination = normalizeAddress(requestedUrl);
         if (!destination) return;
@@ -792,7 +808,7 @@ const BrowserWorkspace: Component<
         return;
       }
       if (!entry) return;
-      if (message?.type === "liberty:autocomplete-request") {
+      if (message?.type === "tao:autocomplete-request") {
         const query = String(message.query ?? "").trim();
         const source = event.source;
         if (!query || !source) return;
@@ -801,7 +817,7 @@ const BrowserWorkspace: Component<
           .then((suggestions) => {
             source.postMessage(
               {
-                type: "liberty:autocomplete-response",
+                type: "tao:autocomplete-response",
                 request: message.request,
                 suggestions: Array.isArray(suggestions) ? suggestions : [],
               },
@@ -811,7 +827,7 @@ const BrowserWorkspace: Component<
           .catch(() => {
             source.postMessage(
               {
-                type: "liberty:autocomplete-response",
+                type: "tao:autocomplete-response",
                 request: message.request,
                 suggestions: [],
               },
@@ -820,13 +836,13 @@ const BrowserWorkspace: Component<
           });
         return;
       }
-      if (message?.type === "liberty:geolocation-request") {
+      if (message?.type === "tao:geolocation-request") {
         const source = event.source;
         if (!source) return;
         if (!navigator.geolocation) {
           source.postMessage(
             {
-              type: "liberty:geolocation-response",
+              type: "tao:geolocation-response",
               success: false,
               error: "Geolocation unsupported",
             },
@@ -838,7 +854,7 @@ const BrowserWorkspace: Component<
           (position) => {
             source.postMessage(
               {
-                type: "liberty:geolocation-response",
+                type: "tao:geolocation-response",
                 success: true,
                 latitude: position.coords.latitude,
                 longitude: position.coords.longitude,
@@ -849,7 +865,7 @@ const BrowserWorkspace: Component<
           (error) => {
             source.postMessage(
               {
-                type: "liberty:geolocation-response",
+                type: "tao:geolocation-response",
                 success: false,
                 error: error.message || "Permission denied",
               },
@@ -864,32 +880,32 @@ const BrowserWorkspace: Component<
         );
         return;
       }
-      if (message?.type === "liberty:quick-links-request") {
+      if (message?.type === "tao:quick-links-request") {
         let links: unknown = [];
         try {
           links = JSON.parse(
-            localStorage.getItem("liberty-unblocker-quick-links") || "[]",
+            localStorage.getItem("tao-quick-links") || "[]",
           );
         } catch {}
         event.source?.postMessage(
           {
-            type: "liberty:quick-links",
+            type: "tao:quick-links",
             links: Array.isArray(links) ? links : [],
           },
           { targetOrigin: "*" },
         );
         return;
       }
-      if (message?.type === "liberty:quick-links-save") {
+      if (message?.type === "tao:quick-links-save") {
         try {
           localStorage.setItem(
-            "liberty-unblocker-quick-links",
+            "tao-quick-links",
             JSON.stringify(message.links),
           );
         } catch {}
         return;
       }
-      if (!message || message.type !== "liberty:navigate") return;
+      if (!message || message.type !== "tao:navigate") return;
       const tab = this.tabs.find((item) => item.id === entry[0]);
       const destination = normalizeAddress(String(message.url ?? ""));
       if (!tab || !destination) return;
@@ -898,12 +914,6 @@ const BrowserWorkspace: Component<
     };
     window.addEventListener("message", onHomepageMessage);
 
-    const goto = new URL(location.href).searchParams.get("goto");
-    if (goto) {
-      const tab = this.tabs[0];
-      tab.frame?.go(goto);
-      history.replaceState(null, "", location.href.split("?")[0]);
-    }
   };
 
   return <div class="browser-workspace" this={use(this.workspaceEl)}></div>;

@@ -135,7 +135,7 @@ const SettingsView: Component<
 					}}
 				/>
 				<span class="hint">
-					Used as the default browser URL and can be pushed into the omnibox.
+					Saved as Tao's default web address for the browser.
 				</span>
 			</label>
 

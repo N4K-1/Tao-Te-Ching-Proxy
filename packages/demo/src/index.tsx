@@ -115,8 +115,8 @@ async function init() {
 
 async function mount() {
 	try {
-		const root = <App />;
-		app.replaceWith(root);
+		document.title = "Tao";
+		app.replaceWith(<App />);
 	} catch (e) {
 		let err = e as any;
 		app.replaceWith(
@@ -133,7 +133,7 @@ const escapedDestination = new URL(location.href).searchParams.get("goto");
 
 if (window.parent !== window && escapedDestination) {
 	window.parent.postMessage(
-		{ type: "liberty:navigate", url: escapedDestination },
+		{ type: "tao:navigate", url: escapedDestination },
 		"*",
 	);
 } else {
