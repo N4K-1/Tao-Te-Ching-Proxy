@@ -1,10 +1,14 @@
 [![flamingtext-com-183534362.png](https://i.postimg.cc/L8tmTvm7/flamingtext-com-183534362.png)](https://postimg.cc/K1YXcPkr)
 
+<div align="center">
+
 ![version](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FN4K-1%2FTao-Te-Ching-Proxy%2Fmain%2Fpackage.json&query=%24.version&label=version)
 ![license](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FN4K-1%2FTao-Te-Ching-Proxy%2Fmain%2Fpackage.json&query=%24.license&label=license)
 ![packageManager](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FN4K-1%2FTao-Te-Ching-Proxy%2Fmain%2Fpackage.json&query=%24.packageManager&label=packageManager)
 
+</div>
 
+##
 
 Tao Te Ching is a browser-style web app built on the Scramjet proxy. It combines a tabbed browsing workspace with a set of built-in pages and tools. The project lives in the Scramjet monorepo and uses its browser-side rewriting and transport packages to load remote websites inside the app.
 
