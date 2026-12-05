@@ -2,7 +2,7 @@
 
 <div align="center">
 
-![version](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FN4K-1%2FTao-Te-Ching-Proxy%2Fmain%2Fpackage.json&query=%24.version&label=version)
+![version](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FN4K-1%2FTao-Te-Ching-Proxy%2Fmain%2Fpackage.json&query=%24.version&label=version&color=orange)
 ![license](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FN4K-1%2FTao-Te-Ching-Proxy%2Fmain%2Fpackage.json&query=%24.license&label=license)
 ![packageManager](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FN4K-1%2FTao-Te-Ching-Proxy%2Fmain%2Fpackage.json&query=%24.packageManager&label=packageManager)
 
