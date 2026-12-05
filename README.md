@@ -1,58 +1,78 @@
-<h1 align="center">Scramjet</h1>
-<div align="center">
-  <img src="assets/scramjet.png" height="200" />
-</div>
+[![flamingtext-com-183534362.png](https://i.postimg.cc/L8tmTvm7/flamingtext-com-183534362.png)](https://postimg.cc/K1YXcPkr)
 
-<div align="center">
-  <a href="https://www.npmjs.com/package/@mercuryworkshop/scramjet"><img src="https://img.shields.io/npm/v/@mercuryworkshop/scramjet.svg?maxAge=3600" alt="npm version" /></a>
-  <img src="https://img.shields.io/github/issues/MercuryWorkshop/scramjet?style=flat&color=orange" />
-  <img src="https://img.shields.io/github/stars/MercuryWorkshop/scramjet?style=flat&color=orange" />
-</div>
+Tao Te Ching is a browser-style web app built on the Scramjet proxy. It combines a tabbed browsing workspace with a set of built-in pages and tools. The project lives in the Scramjet monorepo and uses its browser-side rewriting and transport packages to load remote websites inside the app.
 
----
+## What’s in the app
 
-Scramjet is an experimental interception-based web proxy designed to evade internet censorship and bypass arbitrary browser restrictions.<br><br>
-Scramjet allows you to sandbox arbitrary web content, bypass CORS restrictions on loading websites, and instrument and debug websites inside the browser itself. This is accomplished through a combination of interception, rewriting, and sandboxing techniques. You can learn more about the technical details <a href="https://developer.puter.com/blog/how-I-ported-the-web-to-the-web/"><strong>here</strong></a>.<br><br>
+- A tab bar and address bar with browser history, URL normalization, and search suggestions.
+- A home page with web search, location-based weather, and a short news feed.
+- Games, currently fetching from Tung Tung Proxy (Apps, Chat, Settings, etc still in development)
+- Proxy browsing using Scramjet, with selectable network transports and a configurable Wisp server URL.
 
-## Supported Sites
+The interface is implemented in TypeScript and TSX with Vite and Dreamland. The demo package is in [`packages/demo`](packages/demo); Scramjet’s proxy engine and related packages are in `packages/core`, `packages/controller`, and the other workspace packages.
 
-Some of the popular websites that Scramjet supports include:
+## Requirements
 
-- [Google](https://google.com)
-- [Youtube](https://youtube.com)
-- [Instagram](https://instagram.com)
-- [ChatGPT](https://chatgpt.com)
-- [Reddit](https://reddit.com)
-- [Twitter](https://twitter.com)
-- [Discord](https://discord.com)
-- [Spotify](https://spotify.com)
-- [GeForce NOW](https://play.geforcenow.com/)
-- [now.gg](https://now.gg)
+- Node.js (a current LTS release is recommended)
+- pnpm 10 (the repository pins `pnpm@10.12.1`)
+- Rust and the WebAssembly build tools listed below when rebuilding the Scramjet rewriter
 
-## Development
+The rewriter build uses `rustup`, `wasm-bindgen`, Binaryen’s `wasm-opt`, and the [Scramjet wasm-snip fork](https://github.com/r58Playz/wasm-snip). Install those tools and make them available on `PATH` before rebuilding the WebAssembly rewriter.
 
-### Dependencies
+## Run locally
 
-- Recent versions of `node.js` and `pnpm`
-- `rustup`
-- `wasm-bindgen`
-- [Binaryen's `wasm-opt`](https://github.com/WebAssembly/binaryen)
-- [this `wasm-snip` fork](https://github.com/r58Playz/wasm-snip)
-
-#### Building
-
-- Clone the repository with `git clone --recursive https://github.com/MercuryWorkshop/scramjet`
-- Install the dependencies with `pnpm i`
-- Change directories with `cd packages/core`
-- Build the rewriter with `pnpm rewriter:build`
-- Build Scramjet with `pnpm build`
-
-### Running Scramjet Locally
-
-You can run the Scramjet dev server when running this command at the root
+From the repository root:
 
 ```sh
+pnpm install
 pnpm dev
 ```
 
-The demo page for scramjet should now be running at <http://localhost:4141> and should rebuild upon a file being changed (excluding the rewriter).
+Open <http://localhost:4141>. The development command starts the demo’s Vite server, a Wisp WebSocket server, and an RSS endpoint, and watches/builds the Scramjet packages with Rspack. Vite also provides the autocomplete endpoint during development.
+
+The default local ports are:
+
+| Service | Port | Purpose |
+| --- | ---: | --- |
+| Demo | `4141` | Tao web app |
+| Wisp | `4142` | WebSocket transport for proxied requests |
+| RSS | `4143` | News feed endpoint used on the home page |
+
+Set `DEMO_PORT`, `WISP_PORT`, or `RSS_PORT` to change the corresponding development port. To use a remote Wisp server, set `VITE_WISP_URL` to its WebSocket URL (for example, `wss://proxy.example/ws`). The home page’s weather and news features also make requests to external services, so those features need network access.
+
+## Build
+
+To rebuild the rewriter’s WebAssembly output, then build the Scramjet packages:
+
+```sh
+cd packages/core
+pnpm rewriter:build
+cd ../..
+pnpm exec rspack build --mode production
+```
+
+Build the Tao demo’s static site with:
+
+```sh
+pnpm --filter @mercuryworkshop/scramjet-demo build
+```
+
+Vite writes the static output to `packages/demo/dist`. The demo build expects the Scramjet and controller distribution files to be available in the workspace dependencies; run the Rspack package build first when those outputs are missing or stale. Serve the resulting directory from a web server configured for the deployment environment. The local Wisp and RSS services started by `pnpm dev` are development services; production deployments need reachable equivalents and appropriate URLs/configuration.
+
+## Project layout
+
+| Path | Contents |
+| --- | --- |
+| `packages/demo/src/App.tsx` | Browser shell, tabs, and address bar |
+| `packages/demo/src/pages/` | Home, games, settings, school, and other app pages |
+| `packages/demo/public/` | Static assets and service worker |
+| `packages/core/` | Scramjet rewriting engine and WebAssembly rewriter |
+| `packages/controller/` | Browser integration and proxy controller |
+| `devserver.ts` | Local Vite, Wisp, and RSS development services |
+| `rspack.config.ts` | Workspace package build configuration |
+
+## Notes
+
+- Proxying websites depends on the configured transport and server. Some sites may not work because of their own security policies, authentication flows, or media/network requirements.
+- The development Wisp server permits loopback and private IP addresses for local development. Do not expose that development server to untrusted networks without reviewing its configuration.
+- The root package uses the `AGPL-3.0-only` license. See the package manifests for the individual workspace packages’ metadata.
