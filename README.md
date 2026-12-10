@@ -88,6 +88,6 @@ Vite writes the static output to `packages/demo/dist`. The demo build expects th
 - Under `AGPL-3.0-only` of the original [Scramjet](https://https://github.com/MercuryWorkshop/scramjet), changes are required to be stated, so changes from the original Scramjet repo is in `CHANGELOG.md`.
 
 ## Things Under Construction
-- Working on hosting games locally instead of from Tung Tung
-- Bypassing school blocking
-- Working on other pages
+- Working on hosting games locally instead of from Tung Tung.
+- Bypassing school blocking extensions so that this website can actually be used.
+- Working on other pages that are in the site. Right now they are currently fillers.
