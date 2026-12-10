@@ -1,4 +1,4 @@
-[![flamingtext-com-183534362.png](https://i.postimg.cc/L8tmTvm7/flamingtext-com-183534362.png)](https://postimg.cc/K1YXcPkr)
+[![flamingtext-com-183534362.png](/assets/flamingtext-com-183534362.png)
 
 <div align="center">
 
