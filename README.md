@@ -10,12 +10,11 @@
 
 ##
 
-Tao Te Ching is a browser-style web app built on the [Scramjet](https://https://github.com/MercuryWorkshop/scramjet) proxy. It combines a tabbed browsing workspace with a set of built-in pages and tools. The project lives in the Scramjet monorepo and uses its browser-side rewriting and transport packages to load remote websites inside the app.
+Tao Te Ching is a browser-style web app built on the [Scramjet](https://https://github.com/MercuryWorkshop/scramjet) proxy. It uses a tabbed browser with games and other tools. The project lives in the Scramjet monorepo and uses its browser-side rewriting and transport packages to load remote websites inside the app.
 
 ## What’s in the app
 
-- A tab bar and address bar with browser history, URL normalization, and search suggestions.
-- A home page with web search, location-based weather, and a short news feed.
+- A tab bar and address bar with browser history.
 - Games, currently fetching from Tung Tung Proxy (Apps, Chat, Settings, etc still in development)
 - Proxy browsing using Scramjet, with selectable network transports and a configurable Wisp server URL.
 
@@ -24,7 +23,7 @@ The interface is implemented in TypeScript and TSX with Vite and Dreamland. The 
 ## Requirements
 
 - Node.js (a current LTS release is recommended)
-- pnpm 10 (the repository pins `pnpm@10.12.1`)
+- pnpm 10
 - Rust and the WebAssembly build tools listed below when rebuilding the Scramjet rewriter
 
 The rewriter build uses `rustup`, `wasm-bindgen`, Binaryen’s `wasm-opt`, and the [Scramjet wasm-snip fork](https://github.com/r58Playz/wasm-snip). Install those tools and make them available on `PATH` before rebuilding the WebAssembly rewriter.
@@ -44,7 +43,7 @@ The default local ports are:
 
 | Service | Port | Purpose |
 | --- | ---: | --- |
-| Demo | `4141` | Tao The Ching web app |
+| Demo | `4141` | Tao Te Ching web app |
 | Wisp | `4142` | WebSocket transport for proxied requests |
 | RSS | `4143` | News feed endpoint used on the home page |
 
@@ -87,3 +86,8 @@ Vite writes the static output to `packages/demo/dist`. The demo build expects th
 - The development Wisp server permits loopback and private IP addresses for local development. Do not expose that development server to untrusted networks without reviewing its configuration.
 - The root package uses the `AGPL-3.0-only` license. See the package manifests for the individual workspace packages’ metadata.
 - Under `AGPL-3.0-only` of the original [Scramjet](https://https://github.com/MercuryWorkshop/scramjet), changes are required to be stated, so changes from the original Scramjet repo is in `CHANGELOG.md`.
+
+## Things Under Construction
+- Working on hosting games locally instead of from Tung Tung
+- Bypassing school blocking
+- Working on other pages
