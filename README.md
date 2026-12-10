@@ -1,4 +1,4 @@
-[![flamingtext-com-183534362.png](../../blob/main/assets/flamingtext-com-183534362.png)
+[![flamingtext-com-183534362.png](../../blob/main/assets/flamingtext_com-183534362.png)
 
 <div align="center">
 
